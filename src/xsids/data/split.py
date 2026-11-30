@@ -27,8 +27,8 @@ def weight_balanced_assign(weights: np.ndarray, fracs: list[float], rng: np.rand
     """Gán từng vector vào một tập (train/val/test).
 
     - Vector "nặng" (trọng số >= heavy_share của tổng khối lượng lớp): xếp từ nặng đến nhẹ và đặt vào
-      tập đang thiếu KHỐI LƯỢNG nhất, để vài vector lặp lại khổng lồ không dồn hết vào một tập.
-    - Vector còn lại: đặt vào tập đang thiếu SỐ LƯỢNG nhất (thứ tự đã xáo ngẫu nhiên theo seed), nên
+      tập đang thiếu khối lượng nhất, để vài vector lặp lại khổng lồ không dồn hết vào một tập.
+    - Vector còn lại: đặt vào tập đang thiếu số lượng nhất (thứ tự đã xáo ngẫu nhiên theo seed), nên
       tỷ lệ 70/10/20 về số vector được giữ đúng.
     """
     n, k = len(weights), len(fracs)

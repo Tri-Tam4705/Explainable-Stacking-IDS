@@ -15,7 +15,7 @@ fast_params:
 meta:
   C: 10.0             # hồi quy logistic L2 (C lớn = điều chuẩn nhẹ)
 explain:
-  n_samples: 2000     # số luồng bị gắn cờ được giải thích
+  n_samples: 2000     # số luồng bị cảnh báo được giải thích
   tolerance: 1.0e-3   # sai số cho phép của kiểm tra tính cộng
   n_subsample: 300    # mẫu con cố định của mẫu giải thích (phân tầng theo tên tấn công) cho bước 22 và 24
   baseline_size: 20000  # số vector train để lấy trung vị lành tính (phép xóa bằng trung vị, dùng để đối chiếu)

@@ -1,10 +1,10 @@
 """Hai kiểm tra bổ sung trên tập test, dùng mô hình chính (models/<ds>/, seed 42):
 
-1. A(x) có báo trước cảnh báo sai không. Trong số luồng bị gắn cờ, lấy mẫu cảnh báo sai (FP) và cảnh báo đúng (TP), tính
+1. A(x) có báo trước cảnh báo sai không. Trong số luồng bị cảnh báo, lấy mẫu cảnh báo sai (FP) và cảnh báo đúng (TP), tính
    SHAP gộp và A(x), rồi đo ROC-AUC của (−A) khi tách FP khỏi TP. So với độ tự tin của mô hình (−z), và đo lại AUC của A(x)
    trong từng khoảng tứ phân vị của z để xem A(x) có thêm thông tin ngoài z không.
-2. Vì sao tấn công bị bỏ sót. Lấy mẫu luồng tấn công không bị gắn cờ (FN), tính SHAP gộp và so đóng góp theo nhóm đặc trưng
-   với các luồng tấn công bị gắn cờ (TP) cùng tên tấn công.
+2. Vì sao tấn công bị bỏ sót. Lấy mẫu luồng tấn công không bị cảnh báo (FN), tính SHAP gộp và so đóng góp theo nhóm đặc trưng
+   với các luồng tấn công bị cảnh báo (TP) cùng tên tấn công.
 
 Trọng số: mẫu lấy đều theo vector duy nhất trong từng vai trò (FP, TP, FN), nên mỗi vector nhận trọng số
 n_orig × (số vector của vai trò đó / số vector đã lấy) để khôi phục tỷ lệ của toàn bộ tập test.
@@ -84,7 +84,7 @@ df[ATTACK_COL], df[FAMILY_COL] = sub[ATTACK_COL].to_numpy(), sub[FAMILY_COL].to_
 df["test_idx"] = pick
 df.to_parquet(proc / ds / "trust_sample.parquet", index=False)
 
-# ── 1. A(x) và cảnh báo sai ────────────────────────────────────────────────────
+# 1. A(x) và cảnh báo sai
 fl = df[df.role.isin(["FP", "TP"])].reset_index(drop=True)
 yfp = (fl.role == "FP").to_numpy().astype(int)
 Af, zf, wf = fl.agreement.to_numpy(), fl.z.to_numpy(), fl.w_pop.to_numpy()
@@ -111,7 +111,7 @@ if yfp.sum() > 0 and (1 - yfp).sum() > 0:
              trust["auc_low_agreement_detects_fp"], trust["auc_low_agreement_ci95"], trust["auc_low_z_detects_fp"],
              trust["auc_low_agreement_within_z_quartiles"])
 
-# ── 2. tấn công bị bỏ sót ───────────────────────────────────────────────────────
+# 2. tấn công bị bỏ sót
 z_thr = float(np.log(thr / (1 - thr)))
 att_df = df[df.role.isin(["FN", "TP"])]
 missed = {"z_threshold": z_thr, "groups": gnames, "by_attack": {}}

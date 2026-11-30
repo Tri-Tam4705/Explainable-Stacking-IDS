@@ -1,4 +1,4 @@
-"""Bước 29: baseline ghép đều (trung bình đầu ra thô, trung bình logit) qua tám seed, so với stacking.
+"""Bước 29: baseline trung bình cộng (trung bình đầu ra thô, trung bình logit) qua tám seed, so với stacking.
 
 Dùng lại mô hình đã huấn luyện của từng seed (models/<bộ>, models/<bộ>_seed1..7), không huấn luyện lại.
 Ngưỡng của baseline chọn trên val. Kiểm định ghép cặp như scripts/17_multiseed.py.

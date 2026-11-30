@@ -2,7 +2,7 @@
 
 Dùng cho các kiểm tra giới hạn dữ liệu (scripts/26-27):
   - vector_hash: mã băm của vector đặc trưng, không phụ thuộc kiểu lưu (int8, float32, ...).
-  - overlap_ceiling: khi nhiều luồng có CÙNG vector đặc trưng nhưng khác nhãn, không mô hình nào chỉ nhìn vector đó phân
+  - overlap_ceiling: khi nhiều luồng có cùng vector đặc trưng nhưng khác nhãn, không mô hình nào chỉ nhìn vector đó phân
     biệt được chúng. Dự đoán tốt nhất cho mỗi vector là nhãn có khối lượng lớn nhất; tỷ lệ khối lượng đúng của dự đoán
     này là mức trần của mọi bộ phân loại dùng cùng các đặc trưng (tính trên chính dữ liệu, nên là cận trên).
 """

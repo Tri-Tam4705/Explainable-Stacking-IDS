@@ -1,4 +1,4 @@
-"""Kiểm toán dữ liệu thô và ghi báo cáo JSON + Markdown vào reports/."""
+"""Rà soát dữ liệu thô và ghi báo cáo JSON + Markdown vào reports/."""
 import argparse
 import _bootstrap  # noqa: F401
 from xsids.audit import audit_dataframe, render_markdown

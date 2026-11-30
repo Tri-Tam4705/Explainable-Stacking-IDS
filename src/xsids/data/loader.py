@@ -31,7 +31,7 @@ def read_netflow_csv(
     """Đọc file CSV, trả về (df, info).
 
     - Chỉ đọc các cột cần thiết (bỏ địa chỉ IP để tiết kiệm RAM).
-    - sample_frac < 1: lấy mẫu ĐỀU từng khối nên giữ nguyên tỷ lệ tấn công tự nhiên.
+    - sample_frac < 1: lấy mẫu đều từng khối nên giữ nguyên tỷ lệ tấn công tự nhiên.
     - Đổi tên cột nhãn về `label` (0/1) và `attack` (chuỗi).
     - compact=True: thu nhỏ từng khối ngay khi đọc (cột số nguyên về kiểu nguyên nhỏ nhất, cột tên tấn công về
       category). Phép đổi kiểu không làm mất giá trị, nên kết quả làm sạch và gộp trùng không đổi; dùng khi đọc

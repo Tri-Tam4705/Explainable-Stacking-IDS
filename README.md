@@ -5,7 +5,7 @@
 Bốn mô hình cây (Random Forest, Extra Trees, XGBoost, LightGBM) được ghép bằng một meta-learner tuyến tính (stacking
 out-of-fold) trên hai bộ NF-UNSW-NB15-v2 và NF-CSE-CIC-IDS2018-v2. Vì meta-learner tuyến tính trên đầu ra thô, giải thích
 TreeSHAP của từng mô hình gộp lại được thành giải thích chính xác của cả hệ. Lời giải thích được kiểm tra bằng tính cộng,
-độ ổn định, kiểm tra tỉnh táo và phép xóa trong phân phối so với mức tối đa (Shapley theo nhóm, oracle).
+độ ổn định, kiểm tra tính hợp lý và phép xóa trong phân phối so với mức tối đa (Shapley theo nhóm, oracle).
 
 Trạng thái: **mã của mọi bước (0 đến 9) đã xong và đã chạy trên dữ liệu thật**. Hướng dẫn chạy từng bước cho người mới
 nhận mã: `HUONG_DAN_CHAY.md`. Lộ trình, cách đọc từng độ đo: `docs/STEPS.md`.
@@ -20,7 +20,7 @@ nhận mã: `HUONG_DAN_CHAY.md`. Lộ trình, cách đọc từng độ đo: `do
 
 ```
 configs/
-  config.yaml      dữ liệu, làm sạch, chia tập, ngưỡng kiểm toán
+  config.yaml      dữ liệu, làm sạch, chia tập, ngưỡng rà soát
   features.yaml    quy tắc chọn đặc trưng (bước 2)
   models.yaml      tham số mô hình, meta-learner, SHAP, mẫu con cho các phép kiểm tra lời giải thích (explain)
 data/raw/          CSV gốc; trên GitHub là bản nén .csv.gz (Git LFS)   data/processed/<ds>/   parquet train/val/test, đặc trưng, mẫu giải thích
@@ -30,7 +30,7 @@ scripts/           00 đến 27, gọi qua main.py
 src/xsids/
   schema.py, config.py, utils.py, audit.py
   data/            loader, labels, cleaning, split, pipeline, peek, synthetic
-  features/        engineer (tạo đặc trưng), select (sàng, gộp tương quan), build
+  features/        engineer (tạo đặc trưng), select (lọc đặc trưng, gộp tương quan), build
   models/          zoo (4 mô hình), stacking (OOF + meta), evaluate (chỉ số có trọng số), data, determinism
   explain/         shap_stack (gộp TreeSHAP, A(x)), common (lấy mẫu, độ đo so sánh), group_shapley (Shapley nhóm),
                    stability (ổn định thứ hạng),
@@ -89,7 +89,7 @@ python main.py all --fast --datasets unsw   # chạy thử với tham số nhỏ
 | Lệnh | Script | Việc làm | Đầu ra chính |
 |---|---|---|---|
 | `check` | 00 | Kiểm tra thư viện | màn hình |
-| `step1` | 01b, 02, 03 | Xem CSV, kiểm toán, làm sạch, chia train/val/test | `data/processed/<ds>/*.parquet`, `reports/audit_*`, `prepare_*` |
+| `step1` | 01b, 02, 03 | Xem CSV, rà soát, làm sạch, chia train/val/test | `data/processed/<ds>/*.parquet`, `reports/audit_*`, `prepare_*` |
 | `step2` | 05 | Tạo và chọn 25 đặc trưng chung | `data/processed/feature_set.json`, `reports/features.md` |
 | `models` | 06, 07, 08 | 4 mô hình đơn, stacking OOF, SHAP gộp | `models/<ds>/`, `reports/baselines_*`, `stacking_*`, `explain_*` |
 | `eval` | 09, 10 | Ổn định của SHAP gộp, E1/E2, ablation theo nhóm | `reports/stability_*`, `ablation_*` |
@@ -100,10 +100,10 @@ python main.py all --fast --datasets unsw   # chạy thử với tham số nhỏ
 | `diagnose` (tùy chọn) | 18 | Chẩn đoán: vì sao trọng số meta-learner âm, tấn công bị bỏ sót thuộc loại nào | `reports/diagnostics_*.json` |
 | `retrain` (tùy chọn) | 19 | Ablation có huấn luyện lại: bỏ từng nhóm đặc trưng (và nhóm đặc trưng nghi là đặc điểm testbed), đánh giá trong miền và chéo bộ | `reports/retrain_ablation_*.json` |
 | `multisplit` (tùy chọn) | 20 | Lặp lại trên 10 phép chia train/val/test; so stacking với từng mô hình đơn bằng kiểm định t ghép cặp, t đã hiệu chỉnh Nadeau-Bengio và Wilcoxon | `reports/multisplit_*.json` |
-| `explaincheck` (tùy chọn) | 22, 23 | Kiểm tra lời giải thích: SHAP path-dependent so với interventional, phép xóa trong phân phối (láng giềng lành tính; k = 1 đến 10 đặc trưng và trọn 1–2 nhóm, có khoảng tin cậy bootstrap), độ bền trước nhiễu ±1%/±5%, ổn định qua 8 seed, kiểm tra tỉnh táo bằng nhãn xáo trộn | `reports/explain_checks_*.json`, `sanity_*.json`, `figures/fig_explain_checks.png`, `fig_deletion_knn.png` |
-| `groupshap` (tùy chọn) | 24 | Shapley theo nhóm đặc trưng với phép xóa trong phân phối (đủ 64 liên minh, tính chính xác): phép xóa 1 đến 3 nhóm so với oracle và kỳ vọng ngẫu nhiên, tương quan trung thực, độ ổn định khi đổi tập tham chiếu; kiểm tra chéo bằng kernel Shapley; KernelSHAP mức đặc trưng so với SHAP gộp interventional | `reports/group_shapley_*.json` |
-| `attacktype` (tùy chọn) | 26 | Bước hai đa lớp gọi tên loại tấn công cho luồng bị gắn cờ (LightGBM, cấu hình chọn trên val); trần do vector trùng nhiều tên; tỷ lệ đầu cuối; nhóm SHAP lớn nhất cho từng loại | `reports/attack_type_*.json` |
-| `labelaudit` (tùy chọn) | 27 | Kiểm toán nhãn: luồng trùng 25 đặc trưng với luồng mang nhãn khác (trần recall), học tự tin trên xác suất out-of-fold, chỉ số khi bỏ và khi huấn luyện lại không có vector nghi sai nhãn | `reports/label_audit_*.json` |
+| `explaincheck` (tùy chọn) | 22, 23 | Kiểm tra lời giải thích: SHAP path-dependent so với interventional, phép xóa trong phân phối (láng giềng lành tính; k = 1 đến 10 đặc trưng và trọn 1–2 nhóm, có khoảng tin cậy bootstrap), khả năng chịu nhiễu ±1%/±5%, ổn định qua 8 seed, kiểm tra tính hợp lý bằng nhãn xáo trộn | `reports/explain_checks_*.json`, `sanity_*.json`, `figures/fig_explain_checks.png`, `fig_deletion_knn.png` |
+| `groupshap` (tùy chọn) | 24 | Shapley theo nhóm đặc trưng với phép xóa trong phân phối (đủ 64 tổ hợp, tính chính xác): phép xóa 1 đến 3 nhóm so với oracle và kỳ vọng ngẫu nhiên, tương quan trung thực, độ ổn định khi đổi tập tham chiếu; kiểm tra chéo bằng kernel Shapley; KernelSHAP mức đặc trưng so với SHAP gộp interventional | `reports/group_shapley_*.json` |
+| `attacktype` (tùy chọn) | 26 | Bước hai đa lớp gọi tên loại tấn công cho luồng bị cảnh báo (LightGBM, cấu hình chọn trên val); trần do vector trùng nhiều tên; tỷ lệ đúng qua cả hai bước; nhóm SHAP lớn nhất cho từng loại | `reports/attack_type_*.json` |
+| `labelaudit` (tùy chọn) | 27 | Rà soát nhãn: luồng trùng 25 đặc trưng với luồng mang nhãn khác (trần recall), confident learning trên xác suất out-of-fold, chỉ số khi bỏ và khi huấn luyện lại không có vector nghi sai nhãn | `reports/label_audit_*.json` |
 | `trust` (tùy chọn) | 21 | A(x) có báo trước cảnh báo sai không (so với độ tự tin z); SHAP gộp của tấn công bị bỏ sót | `reports/trust_*.json`, `figures/fig_trust.png`, `fig_missed.png` |
 
 `multiseed`, `diagnose`, `retrain`, `multisplit`, `trust`, `explaincheck`, `groupshap`, `attacktype` và `labelaudit` không nằm trong `all` và không ghi đè mô hình hay kết quả chính. Công cụ chẩn đoán tính tái lập:
@@ -119,7 +119,7 @@ python scripts\03_prepare_data.py --dataset unsw --raw-dir data/synthetic --proc
 
 ## Quy tắc thiết kế (chống rò rỉ, giữ tỷ lệ tự nhiên)
 
-1. Cột định danh (IP, cổng) và TTL bị bỏ ngay từ đầu vì là đặc trưng "lối tắt"; báo cáo kiểm toán đo AUC từng đặc trưng để có bằng chứng.
+1. Cột định danh (IP, cổng) và TTL bị bỏ ngay từ đầu vì là đặc trưng "lối tắt"; báo cáo rà soát đo AUC từng đặc trưng để có bằng chứng.
 2. Giá trị không hợp lệ (inf, NaN, và |x| > `max_abs_value` kiểu giá trị đệm 1.8e308) bị loại. Ép `float32` chỉ khi không tràn.
 3. Các dòng có **vector đặc trưng giống hệt** được gộp thành một dòng đại diện, để một vector không nằm ở cả train và test.
    Cột `n_orig` là số dòng gốc của vector đó (trọng số), cột `n_minority` là số dòng trong nhóm có nhãn trái với nhãn đại diện.

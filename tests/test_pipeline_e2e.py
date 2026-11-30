@@ -44,7 +44,7 @@ def test_audit_flags_shortcut_features(tmp_path, cfg):
     assert ic["icmp_type_nonzero_on_non_icmp"] > 0 and ic["of_which_equal_to_retransmitted_in_bytes"] > 0
     pairs = {frozenset((a, b)) for a, b, _ in rep["high_corr_pairs"]}
     assert frozenset(("SRC_TO_DST_SECOND_BYTES", "SRC_TO_DST_AVG_THROUGHPUT")) in pairs
-    assert "Báo cáo kiểm toán" in render_markdown(rep, "test")
+    assert "Báo cáo rà soát dữ liệu" in render_markdown(rep, "test")
 
 
 def test_prepare_has_no_leakage_between_splits(tmp_path, cfg):
@@ -63,7 +63,7 @@ def test_prepare_has_no_leakage_between_splits(tmp_path, cfg):
     ratios = [d[LABEL_COL].mean() for d in (tr, va, te)]
     assert max(ratios) - min(ratios) < 0.005
     assert (tmp_path / "out" / "manifest.json").exists()
-    # tỷ lệ tấn công CÓ TRỌNG SỐ của tập test phải gần tỷ lệ tự nhiên ban đầu
+    # tỷ lệ tấn công có trọng số của tập test phải gần tỷ lệ tự nhiên ban đầu
     wr = manifest["summary"]["test"]["weighted_attack_ratio"]
     assert abs(wr - manifest["cleaning"]["attack_ratio_before"]) < 0.01
 
@@ -91,7 +91,8 @@ def test_dataset_path_override(cfg, tmp_path):
     cfg2 = {**cfg, "datasets": {**cfg["datasets"], "unsw": {**cfg["datasets"]["unsw"], "path": str(tmp_path / "x.csv")}}}
     assert dataset_csv_path(cfg2, "unsw") == tmp_path / "x.csv"
     assert dataset_csv_path(cfg2, "unsw", raw_dir_override=str(tmp_path / "d")).parent == tmp_path / "d"
-    assert dataset_csv_path(cfg, "cse").name == "NF-CSE-CIC-IDS2018-v2.csv"
+    # bản clone chỉ có .csv.gz thì đường dẫn trỏ tới bản nén, có CSV gốc thì trỏ tới CSV gốc
+    assert dataset_csv_path(cfg, "cse").name in ("NF-CSE-CIC-IDS2018-v2.csv", "NF-CSE-CIC-IDS2018-v2.csv.gz")
 
 
 def test_gzip_csv_fallback_reads_same_rows(cfg, tmp_path):

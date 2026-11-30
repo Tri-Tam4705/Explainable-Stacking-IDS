@@ -15,7 +15,7 @@ Lời giải thích được kiểm tra về tính cộng, độ ổn định v�
 | Thứ cần | Ghi chú |
 |---|---|
 | Python 3.12 | Tác giả dùng 3.12.2. Phiên bản khác chưa được thử |
-| Hai file dữ liệu CSV | `NF-UNSW-NB15-v2.csv` (khoảng 442 MB) và `NF-CSE-CIC-IDS2018-v2.csv` (khoảng 3,2 GB). Không kèm trong gói vì quá nặng |
+| Hai file dữ liệu | `NF-UNSW-NB15-v2.csv` (khoảng 442 MB) và `NF-CSE-CIC-IDS2018-v2.csv` (khoảng 3,2 GB). Gói nộp bài kèm sẵn bản nén `.csv.gz` trong `data\raw\` (khoảng 35 MB và 641 MB), chạy được mà không cần giải nén |
 | Ổ đĩa trống | Sau khi chạy toàn bộ, thư mục dự án thêm khoảng 2,3 GB (dữ liệu đã xử lý khoảng 0,5 GB, mô hình của 8 seed trên hai bộ khoảng 1,8 GB, số đo trên máy tác giả), chưa tính hai file CSV |
 | RAM | Khoảng 12 GB khi chuẩn bị CSE (18,9 triệu dòng, dùng toàn bộ: `sample_frac: 1.0`, `compact: true` trong `configs/config.yaml`). Máy 32 GB chạy được toàn bộ quy trình |
 | Thời gian | Đo trên máy tác giả (i5-12450H, 32 GB RAM) với toàn bộ hai bộ dữ liệu. CSE chiếm gần hết thời gian: `models` khoảng 4 giờ 20 phút (baselines 48 phút, stacking 3 giờ, giải thích 27 phút), `eval`, `cross`, `shift` thêm khoảng 1 giờ. Các lệnh tùy chọn trên CSE: `multiseed --seeds 1 2 3 4 5 6 7` khoảng 18 giờ, `retrain` khoảng 17 giờ, `multisplit` (10 phép chia) khoảng 9 giờ, `labelaudit --retrain` khoảng 1,6 giờ, `diagnose` khoảng 1,5 giờ. Máy khác có thể khác nhiều |
@@ -52,7 +52,7 @@ python main.py check
 python -m pytest tests
 ```
 
-`check` liệt kê thư viện, mỗi dòng phải là `[OK]`. `pytest` kỳ vọng 124 test đạt. Có một cảnh báo của LightGBM về định dạng
+`check` liệt kê thư viện, mỗi dòng phải là `[OK]`. `pytest` kỳ vọng 116 test đạt. Có một cảnh báo của LightGBM về định dạng
 đầu ra của SHAP, vô hại.
 
 ## 6. Chạy
@@ -76,7 +76,7 @@ python main.py all | Tee-Object -FilePath run_log.txt
 | Lệnh | Việc làm |
 |---|---|
 | `python main.py check` | Kiểm tra môi trường |
-| `python main.py step1` | Đọc CSV, kiểm toán, làm sạch, chia train/val/test |
+| `python main.py step1` | Đọc CSV, rà soát, làm sạch, chia train/val/test |
 | `python main.py step2` | Chọn 25 đặc trưng chung |
 | `python main.py models` | Huấn luyện bốn mô hình và stacking, tính SHAP gộp |
 | `python main.py eval` | Độ ổn định của SHAP gộp (bootstrap tập luồng) và ablation |
@@ -90,9 +90,11 @@ python main.py all | Tee-Object -FilePath run_log.txt
 | `python main.py multisplit` | Tùy chọn: lặp lại trên 10 phép chia train/val/test khác nhau, kiểm định t đã hiệu chỉnh Nadeau-Bengio và Wilcoxon cho stacking so với từng mô hình đơn |
 | `python main.py explaincheck` | Tùy chọn: kiểm tra lời giải thích (hàm giá trị, phép xóa trong phân phối theo đặc trưng và theo nhóm, nhiễu, 8 seed, nhãn xáo trộn); khoảng 2 giờ cho hai bộ |
 | `python main.py groupshap` | Tùy chọn: Shapley theo nhóm trong phân phối, so với mức tối đa của phép xóa; khoảng 23 phút cho hai bộ (nên chạy sau `explaincheck` để dùng lại SHAP interventional đã tính) |
-| `python main.py attacktype` | Tùy chọn: gọi tên loại tấn công cho luồng bị gắn cờ; khoảng 3 phút với UNSW, 15 phút với CSE |
-| `python main.py labelaudit` | Tùy chọn: kiểm toán nhãn (trùng vector khác nhãn, học tự tin) và huấn luyện lại không có vector nghi sai nhãn; khoảng 15 phút với UNSW, 35 phút với CSE |
+| `python main.py attacktype` | Tùy chọn: gọi tên loại tấn công cho luồng bị cảnh báo; khoảng 3 phút với UNSW, 15 phút với CSE |
+| `python main.py labelaudit` | Tùy chọn: rà soát nhãn (trùng vector khác nhãn, confident learning) và huấn luyện lại không có vector nghi sai nhãn; khoảng 15 phút với UNSW, 35 phút với CSE |
 | `python main.py trust` | Tùy chọn: kiểm tra A(x) có báo trước cảnh báo sai không, và giải thích các tấn công bị bỏ sót bằng SHAP gộp |
+| `python scripts\28_review_checks.py --dataset unsw` | Tùy chọn, chạy trực tiếp: baseline trung bình cộng, khoảng tin cậy bootstrap theo vector, phân tích LOIC-HTTP (CSE), ví dụ cảnh báo |
+| `python scripts\29_equal_weight_multiseed.py --dataset unsw` | Tùy chọn, chạy trực tiếp sau `multiseed`: so stacking với hai cách ghép trung bình cộng qua tám seed |
 
 `cross` và `shift` so hai bộ dữ liệu với nhau nên cần cả hai; khi chạy với `--datasets unsw` (hoặc `cse`) hai bước này tự bỏ qua.
 
@@ -143,7 +145,7 @@ Thư mục `ket_qua_tham_khao\` là bản sao `reports\` của lần chạy dùn
 ```
 configs\     cấu hình (config.yaml: dữ liệu, làm sạch, chia tập; models.yaml: mô hình, giải thích)
 src\xsids\   mã nguồn (data, features, models, explain, report)
-scripts\     các bước chạy (00 đến 27)
+scripts\     các bước chạy (00 đến 29)
 tests\       test tự động
 docs\        tài liệu các bước
 data\        dữ liệu: raw (CSV gốc), processed (đã xử lý). Ban đầu để trống

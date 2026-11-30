@@ -1,11 +1,11 @@
-"""Bước 8: Đánh giá chéo dataset và LOFO (Leave One Feature Out).
+"""Bước 8: đánh giá chéo bộ dữ liệu và LOFO (bỏ từng đặc trưng).
 
 Cross-dataset: train trên UNSW → test trên CSE và ngược lại.
   Đo DR, FAR, macro-F1 và PR-AUC để biết mô hình có khái quát hóa không.
 
 LOFO: lần lượt thay từng đặc trưng bằng giá trị trung lập (không huấn luyện lại), đo macro-F1 giảm bao nhiêu.
-  Dùng mô hình tốt nhất đơn (lgbm) để tiết kiệm thời gian.
-  --fill median (mặc định): median của tập validation; --fill zero: cách cũ (0 lệch phân phối nên thổi phồng mức giảm).
+  Chỉ dùng LightGBM để tiết kiệm thời gian.
+  --fill median (mặc định): median của tập validation. --fill zero: đặt bằng 0, nằm ngoài phân phối nên phóng đại mức giảm.
 """
 import argparse
 from pathlib import Path
@@ -47,7 +47,7 @@ datasets = ["unsw", "cse"]
 models_all = {ds: {n: joblib.load(mdir[ds] / f"{n}.joblib") for n in BASE_NAMES} for ds in datasets}
 stacks_all = {ds: joblib.load(mdir[ds] / "stack.joblib") for ds in datasets}
 
-# ── Cross-dataset evaluation ────────────────────────────────────────────────
+# Cross-dataset evaluation
 log.info("=== Cross-dataset evaluation ===")
 cross_results = {}
 
@@ -58,7 +58,7 @@ for train_ds in datasets:
         st = stacks_all[train_ds]
         w, b, thr = st["w"], st["b"], st["threshold"]
 
-        # Dùng val của train_ds để chọn ngưỡng
+        # ngưỡng chọn trên val của bộ nguồn
         va_train = load_split(proc, train_ds, "val")
         Xva, yva, wva, _ = xyw(va_train, feats)
         F_va = raw_matrix(models_train, Xva)
@@ -66,7 +66,6 @@ for train_ds in datasets:
         p_va = 1 / (1 + np.exp(-z_va))
         thr_cross = best_threshold(yva, p_va, wva)
 
-        # Test trên test_ds
         te_test = load_split(proc, test_ds, "test")
         Xte, yte, wte, ate = xyw(te_test, feats)
         pi = natural_prevalence(proc, test_ds)
@@ -83,7 +82,7 @@ for train_ds in datasets:
                  res["weighted"]["dr"], res["weighted"]["far"],
                  res["weighted"]["macro_f1"], res["weighted"]["pr_auc"], tag)
 
-# ── LOFO: Leave One Feature Out ─────────────────────────────────────────────
+# LOFO: Leave One Feature Out
 log.info("=== LOFO (model: %s) ===", args.lofo_model)
 lofo_results = {}
 
@@ -98,7 +97,6 @@ for ds in datasets:
 
     fill = Xva.median() if args.fill == "median" else None  # median của val, không dùng test
 
-    # Baseline LOFO
     p_va_base = to_proba(args.lofo_model, raw_output(args.lofo_model, model_lofo, Xva))
     thr_base = best_threshold(yva, p_va_base, wva)
     p_te_base = to_proba(args.lofo_model, raw_output(args.lofo_model, model_lofo, Xte))
@@ -123,14 +121,13 @@ for ds in datasets:
             "f1_drop": float(drop),
             "group": groups.get(feat, "?"),
         }
-    # Sắp xếp giảm dần theo f1_drop
     lofo_ds["features"] = dict(
         sorted(lofo_ds["features"].items(), key=lambda x: x[1]["f1_drop"], reverse=True)
     )
     lofo_results[ds] = lofo_ds
 
 
-# ── Tổng hợp ──────────────────────────────────────────────────────────────────
+# Tổng hợp
 result = {
     "cross_dataset": cross_results,
     "lofo": lofo_results,

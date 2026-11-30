@@ -1,9 +1,8 @@
 """Sinh dữ liệu giả lập có lược đồ NetFlow v2 để kiểm thử pipeline khi chưa có dữ liệu thật.
 
-KHÔNG dùng để rút ra kết luận khoa học. Lối tắt TTL được cài chủ ý rất mạnh (máy tấn công
-có TTL ~254 gần như cố định) để kiểm tra khâu kiểm toán. Dữ liệu cố ý chứa các lỗi giống thực tế
-(dòng trùng, inf/NaN, xung đột nhãn) và các đặc trưng "lối tắt" (TTL, cổng) để
-kiểm tra khâu kiểm toán và làm sạch.
+Dữ liệu này chỉ dùng để kiểm thử, không dùng để rút ra nhận định khoa học. Nó cố ý chứa các lỗi giống dữ liệu thật
+(dòng trùng, inf/NaN, xung đột nhãn) và các đặc trưng lối tắt (TTL gần như cố định ở máy tấn công, cổng) để
+kiểm tra khâu rà soát và làm sạch.
 """
 from __future__ import annotations
 

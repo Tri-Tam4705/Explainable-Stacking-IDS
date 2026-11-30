@@ -1,4 +1,4 @@
-# Báo cáo kiểm toán dữ liệu: NF-CSE-CIC-IDS2018-v2
+# Báo cáo rà soát dữ liệu: NF-CSE-CIC-IDS2018-v2
 
 - Số dòng: **18,893,708**, số cột: 44, bộ nhớ: 3132.7 MB
 - Bình thường: 16,635,567 | Tấn công: 2,258,141 | Tỷ lệ tấn công: **11.95%**

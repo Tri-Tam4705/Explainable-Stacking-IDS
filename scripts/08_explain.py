@@ -1,4 +1,4 @@
-"""Bước 5: giải thích các luồng bị gắn cờ bằng TreeSHAP gộp theo trọng số meta-learner."""
+"""Bước 5: giải thích các luồng bị cảnh báo bằng TreeSHAP gộp theo trọng số meta-learner."""
 import argparse
 from pathlib import Path
 
@@ -20,7 +20,7 @@ from xsids.utils import get_logger, write_json
 log = get_logger()
 ap = argparse.ArgumentParser()
 ap.add_argument("--dataset", choices=["unsw", "cse"], required=True)
-ap.add_argument("--n", type=int, default=None, help="số luồng bị gắn cờ cần giải thích")
+ap.add_argument("--n", type=int, default=None, help="số luồng bị cảnh báo cần giải thích")
 ap.add_argument("--processed-dir", default=None)
 ap.add_argument("--models-dir", default=None)
 ap.add_argument("--tag", default="")
@@ -42,9 +42,9 @@ X, y, wt, att = xyw(te, feats)
 z = stack_logit(raw_matrix(models, X), w, b)
 p = 1 / (1 + np.exp(-z))
 flagged = np.flatnonzero(p >= thr)
-log.info("%d/%d vector test bị gắn cờ (ngưỡng %.4f)", len(flagged), len(te), thr)
+log.info("%d/%d vector test bị cảnh báo (ngưỡng %.4f)", len(flagged), len(te), thr)
 
-# lấy mẫu phân tầng theo tên tấn công trong số luồng bị gắn cờ
+# lấy mẫu phân tầng theo tên tấn công trong số luồng bị cảnh báo
 rng = np.random.default_rng(mcfg["seed"])
 names = np.unique(att[flagged])
 per = max(1, n_want // len(names))
@@ -52,7 +52,7 @@ pick = np.concatenate([rng.choice(flagged[att[flagged] == a], size=min(per, int(
                        for a in names])
 pick = np.sort(pick)
 Xs = X.iloc[pick]
-log.info("Giải thích %d luồng (%d tên tấn công trong số bị gắn cờ)", len(pick), len(names))
+log.info("Giải thích %d luồng (%d tên tấn công trong số bị cảnh báo)", len(pick), len(names))
 
 ex = explain_stack(models, w, b, Xs)
 err = {k: {"max": float(v.max()), "mean": float(v.mean())} for k, v in ex["additivity_error"].items()}

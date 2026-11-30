@@ -1,6 +1,6 @@
 """Bước 28: các kiểm tra bổ sung theo góp ý của giảng viên.
 
-1. Baseline ghép đều không cần học trọng số: trung bình đầu ra thô (giải thích chính xác được, lời giải thích chính là E2)
+1. Baseline trung bình cộng không cần học trọng số: trung bình đầu ra thô (giải thích chính xác được, lời giải thích chính là E2)
    và trung bình logit (RF, ET đổi xác suất sang logit). Ngưỡng chọn trên val như mọi mô hình khác.
 2. Khoảng tin cậy bootstrap theo vector cho DR và FAR trên tập test (bootstrap Poisson, mỗi vector giữ trọng số n_orig),
    kèm chênh lệch ghép cặp stacking − từng mô hình.

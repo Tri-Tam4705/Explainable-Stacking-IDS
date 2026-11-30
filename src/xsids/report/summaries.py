@@ -22,7 +22,7 @@ MODEL_SHORT = {
 GROUP_ORDER = ["volume", "timing_rate", "packet_size", "tcp_behavior", "retransmission", "protocol"]
 
 
-# ── đọc dữ liệu ──────────────────────────────────────────────────────────────
+# đọc dữ liệu
 def load_json(path) -> dict | None:
     p = Path(path)
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
@@ -59,7 +59,7 @@ def collect_models(baselines: dict | None, stacking: dict | None) -> dict:
     return {k: out[k] for k in MODEL_ORDER if k in out}
 
 
-# ── mô hình ──────────────────────────────────────────────────────────────────
+# mô hình
 def models_text(ds: str, results: dict) -> str:
     """Bảng so sánh 4 mô hình đơn và stacking trên tập test. ★ = tốt nhất theo cột."""
     if not results:
@@ -88,7 +88,7 @@ def explain_text(ds: str, ex: dict) -> str:
     worst = max((v.get("max", 0) for v in err.values()), default=None)
     ok = ex.get("additivity_ok")
     lines = [heading(f"SHAP GỘP — {ds.upper()}"),
-             f"  Giải thích {ex.get('n_explained', '?')} trong {ex.get('n_flagged', '?')} luồng bị gắn cờ "
+             f"  Giải thích {ex.get('n_explained', '?')} trong {ex.get('n_flagged', '?')} luồng bị cảnh báo "
              f"(ngưỡng {num(ex.get('threshold'), 4)})",
              f"  Kiểm tra tính cộng: {'ĐẠT' if ok else 'KHÔNG ĐẠT'} (sai số tối đa {worst:.1e})" if worst is not None else ""]
     w = ex.get("meta_weights", {})
@@ -119,7 +119,7 @@ def stability_text(ds: str, st: dict, ex: dict | None = None) -> str:
         return ""
     s = st.get("stability", {})
     nb = st.get("n_bootstrap", "?")
-    new_fmt = s.get("level") == "global_group_ranking"   # bản mới: thứ hạng toàn cục; bản cũ: so luồng không ghép cặp
+    new_fmt = s.get("level") == "global_group_ranking"   # kết quả theo thứ hạng toàn cục của nhóm
     label = f"Kendall τ thứ hạng nhóm toàn cục ({nb} bootstrap)" if new_fmt else f"Kendall τ ({nb} bootstrap, cách tính cũ)"
     rows = [[label, f"{num(s.get('kendall_tau_mean'), 3)} ± {num(s.get('kendall_tau_std'), 3)}", bar(s.get("kendall_tau_mean"))]]
     sf = st.get("stability_feature") or {}
@@ -140,7 +140,7 @@ def stability_text(ds: str, st: dict, ex: dict | None = None) -> str:
         rows.append(["Đồng thuận với stacking: E1 (LightGBM đơn)", f"{num(e1['agreement_with_stack_mean'], 3)}  (p50 {num(e1.get('agreement_with_stack_p50'), 3)})",
                      bar(e1["agreement_with_stack_mean"])])
     if e2.get("agreement_with_stack_mean") is not None:
-        rows.append(["Đồng thuận với stacking: E2 (gộp đều)", f"{num(e2['agreement_with_stack_mean'], 3)}  (p50 {num(e2.get('agreement_with_stack_p50'), 3)})",
+        rows.append(["Đồng thuận với stacking: E2 (trung bình cộng)", f"{num(e2['agreement_with_stack_mean'], 3)}  (p50 {num(e2.get('agreement_with_stack_p50'), 3)})",
                      bar(e2["agreement_with_stack_mean"])])
     r2 = (st.get("fidelity") or {}).get("r2_group_to_z")
     return (heading(f"ĐỘ ỔN ĐỊNH VÀ ĐỒNG THUẬN CỦA SHAP GỘP — {ds.upper()} ({st.get('n_sample', '?')} luồng)")
@@ -250,7 +250,7 @@ def shift_text(sh: dict, top: int = 10) -> str:
                 table(["Huấn luyện → Kiểm tra", "Tỷ lệ TC", "ROC-AUC", "PR-AUC", "Ngưỡng gốc DR / FAR", "Ngưỡng chỉnh lại DR / FAR"],
                       rows, "<>>>>>"),
                 "  ROC-AUC < 0,5: thứ tự điểm số bị đảo ở bộ đích. Ngưỡng chỉnh lại = ngưỡng F1 tốt nhất trên val của bộ đích (cần nhãn đích)."
-                "\n  Nếu nó cho DR thấp, hoặc DR ≈ 1 kèm FAR ≈ 1 (gắn cờ mọi luồng), thì không ngưỡng nào tách được tấn công:"
+                "\n  Nếu nó cho DR thấp, hoặc DR ≈ 1 kèm FAR ≈ 1 (cảnh báo mọi luồng), thì không ngưỡng nào tách được tấn công:"
                 "\n  nguyên nhân là phân phối đặc trưng chứ không phải ngưỡng."]
     return "\n".join(out)
 
@@ -435,11 +435,11 @@ def group_shapley_text(ds: str, gs: dict) -> str:
         out.append(f"  Đổi tập tham chiếu lành tính: Spearman {num(s['spearman_signed_mean'], 2)}, trùng hạng 1 "
                    f"{pct(s['top1_signed_same'])}; {num(g['seconds_per_flow_one_table'], 2)} s mỗi luồng")
         if "kernel_check_max_abs_diff" in g:
-            out.append(f"  Kiểm tra chéo bằng kernel Shapley trên đủ liên minh: sai lệch lớn nhất {g['kernel_check_max_abs_diff']:.1e}")
+            out.append(f"  Kiểm tra chéo bằng kernel Shapley trên đủ tổ hợp: sai lệch lớn nhất {g['kernel_check_max_abs_diff']:.1e}")
     fe = gs.get("feature")
     if fe:
         v, sp = fe["kernelshap_vs_exact_interventional"], fe["seconds_per_flow"]
-        out.append(f"  Mức đặc trưng ({fe['n_flows']} luồng, {fe['n_coalitions']} liên minh): KernelSHAP so với SHAP gộp "
+        out.append(f"  Mức đặc trưng ({fe['n_flows']} luồng, {fe['n_coalitions']} tổ hợp): KernelSHAP so với SHAP gộp "
                    f"interventional chính xác, Spearman {num(v['spearman_signed_mean'], 2)}; thời gian mỗi luồng: SHAP gộp "
                    f"chính xác {num(sp['shap_stack_exact_interventional'], 3)} s, KernelSHAP {num(sp['sampled_kernelshap'], 2)} s")
     return "\n".join(out)
@@ -457,13 +457,13 @@ def attack_type_text(ds: str, at: dict | None) -> str:
         f"  Cấu hình chọn trên val: {at['config']}",
         f"  Test (vector tấn công): độ chính xác {num(t['accuracy'], 4)}, macro-F1 {num(t['macro_f1'], 4)}; "
         f"trần do vector trùng nhiều tên {num(at['ceiling']['accuracy_ceiling'], 4)}",
-        f"  Đầu cuối: gắn cờ {pct(e['detected'], 1)}, gắn cờ và gọi đúng tên {pct(e['detected_and_named'], 1)} "
-        f"({pct(e['named_given_detected'], 1)} trong số luồng bị gắn cờ)",
+        f"  Qua cả hai bước: cảnh báo {pct(e['detected'], 1)}, cảnh báo và gọi đúng tên {pct(e['detected_and_named'], 1)} "
+        f"({pct(e['named_given_detected'], 1)} trong số luồng bị cảnh báo)",
         table(["Loại", "Luồng test", "Precision", "Recall", "F1", "Nhóm SHAP lớn nhất"], rows, "<>>>><", indent=4)])
 
 
 def label_audit_text(ds: str, la: dict | None) -> str:
-    """Kiểm toán nhãn: trùng vector khác nhãn, học tự tin, ảnh hưởng (scripts/27_label_audit.py)."""
+    """Rà soát nhãn: trùng vector khác nhãn, confident learning, ảnh hưởng (scripts/27_label_audit.py)."""
     if not la or la.get("fast"):
         return ""
     ov, cl, ef = la["overlap"], la["confident_learning"], la["effect"]
@@ -473,7 +473,7 @@ def label_audit_text(ds: str, la: dict | None) -> str:
     b = cl["by_attack"].get("Benign", {})
     out = [heading(f"KIỂM TOÁN NHÃN — {ds.upper()}"),
            f"  Trần recall do trùng 25 đặc trưng với luồng Benign chiếm đa số: {pct(ov['overall']['attack_recall_ceiling'], 2)}",
-           f"  Học tự tin (OOF LightGBM): nghi sai nhãn {pct(cl['suspect_share_vectors'], 2)} vector, "
+           f"  Confident learning (OOF LightGBM): nghi sai nhãn {pct(cl['suspect_share_vectors'], 2)} vector, "
            f"{pct(cl['suspect_share_weighted'], 2)} luồng; Benign nghi sai {pct(b.get('suspect_share_weighted', 0), 3)}",
            table(["Loại", "Luồng", "Trùng với nhãn khác", "Không thể bắt", "Nghi sai nhãn"], rows, "<>>>>", indent=4)]
     m0, m1 = ef["main_model"]["test_all"]["weighted"], ef["main_model"]["test_without_suspects"]["weighted"]
@@ -523,7 +523,7 @@ def missed_text(ds: str, dg: dict) -> str:
     return "\n".join(out)
 
 
-# ── so sánh hai bộ dữ liệu ───────────────────────────────────────────────────
+# so sánh hai bộ dữ liệu
 def compare_text(rep: dict) -> str:
     """Bảng đối chiếu các chỉ số chính giữa các bộ dữ liệu, mỗi dataset một cột."""
     dss = [ds for ds in rep["datasets"] if (rep.get("stacking") or {}).get(ds)]

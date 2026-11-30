@@ -3,13 +3,13 @@ src/xsids/explain/group_shapley.py).
 
 Ba phần:
   group  : trên mẫu con cố định của mẫu giải thích (giống bước 22, xem xsids.explain.common.explain_subsample). Bảng
-           2^6 liên minh nhóm với ba tập tham chiếu lành tính rời nhau của train: A (k = 5 láng giềng, đúng phép đo của
-           bước 22) để ĐÁNH GIÁ; B (k = 25) để TÍNH Shapley nhóm; C (k = 25) để đo độ ổn định khi đổi tập tham chiếu.
+           2^6 tổ hợp nhóm với ba tập tham chiếu lành tính rời nhau của train: A (k = 5 láng giềng, đúng phép đo của
+           bước 22) để đánh giá; B (k = 25) để tính Shapley nhóm; C (k = 25) để đo độ ổn định khi đổi tập tham chiếu.
            So SHAP gộp path-dependent, SHAP gộp interventional và Shapley nhóm theo phép xóa g nhóm (kèm oracle và kỳ
-           vọng ngẫu nhiên) và tương quan trung thực. Kiểm tra chéo: hồi quy kernel Shapley trên đủ 64 liên minh phải
+           vọng ngẫu nhiên) và tương quan trung thực. Kiểm tra chéo: hồi quy kernel Shapley trên đủ 64 tổ hợp phải
            cho lại đúng Shapley nhóm.
   full   : toàn bộ mẫu giải thích của bước 08: SHAP gộp path-dependent so với Shapley nhóm, cùng phép đo.
-  feature: mức đặc trưng trên n luồng: KernelSHAP lấy mẫu liên minh với phép xóa interventional (cùng tập nền 100 luồng
+  feature: mức đặc trưng trên n luồng: KernelSHAP lấy mẫu tổ hợp với phép xóa interventional (cùng tập nền 100 luồng
            của SHAP gộp interventional), so với SHAP gộp interventional chính xác, kèm thời gian trên mỗi luồng.
 
 Dùng:
@@ -57,7 +57,7 @@ ap.add_argument("--k-eval", type=int, default=5, help="số láng giềng của 
 ap.add_argument("--k-explain", type=int, default=25, help="số láng giềng khi tính Shapley nhóm")
 ap.add_argument("--gs", type=int, nargs="+", default=[1, 2, 3], help="số nhóm bị xóa")
 ap.add_argument("--n-feature", type=int, default=100, help="số luồng cho phần mức đặc trưng")
-ap.add_argument("--n-pairs", type=int, default=512, help="số cặp liên minh lấy mẫu mỗi luồng (mức đặc trưng)")
+ap.add_argument("--n-pairs", type=int, default=512, help="số cặp tổ hợp lấy mẫu mỗi luồng (mức đặc trưng)")
 ap.add_argument("--fast", action="store_true", help="tham số nhỏ để chạy thử")
 args = ap.parse_args()
 if args.fast:
@@ -220,7 +220,7 @@ if "feature" in args.parts:
                                  "relative_to_mean_abs_phi": float(np.abs(kshap - exact).mean() / np.abs(exact).mean())},
     }
     fe = out["feature"]
-    log.info("Mức đặc trưng (%d luồng, %d liên minh): KernelSHAP so với SHAP gộp interventional, Spearman %.2f | thời gian/luồng: chính xác %.3fs, KernelSHAP %.2fs",
+    log.info("Mức đặc trưng (%d luồng, %d tổ hợp): KernelSHAP so với SHAP gộp interventional, Spearman %.2f | thời gian/luồng: chính xác %.3fs, KernelSHAP %.2fs",
              len(Xf), 2 * args.n_pairs, fe["kernelshap_vs_exact_interventional"]["spearman_signed_mean"],
              fe["seconds_per_flow"]["shap_stack_exact_interventional"], fe["seconds_per_flow"]["sampled_kernelshap"])
     save()

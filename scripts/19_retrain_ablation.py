@@ -1,6 +1,6 @@
-"""Ablation CÓ huấn luyện lại: bỏ một nhóm (hoặc một tập) đặc trưng, huấn luyện lại cả hệ, đánh giá trong miền và chéo bộ.
+"""Ablation có huấn luyện lại: bỏ một nhóm (hoặc một tập) đặc trưng, huấn luyện lại cả hệ, đánh giá trong miền và chéo bộ.
 
-Khác bước 7 (10_ablation.py) ở chỗ mô hình được huấn luyện lại không có các đặc trưng đó, nên kết quả đo GIÁ TRỊ của đặc trưng
+Khác bước 7 (10_ablation.py) ở chỗ mô hình được huấn luyện lại không có các đặc trưng đó, nên kết quả đo giá trị của đặc trưng
 (mô hình có bù được bằng đặc trưng khác không), không phải độ nhạy của mô hình đã huấn luyện.
 
 Các cấu hình:

@@ -19,7 +19,7 @@ from scipy.stats import rankdata
 from xsids.models.stacking import raw_matrix, stack_logit
 
 
-# ── lấy mẫu luồng cần giải thích ────────────────────────────────────────────
+# lấy mẫu luồng cần giải thích
 def stratified_pick(candidates: np.ndarray, attack: np.ndarray, n_want: int, rng: np.random.Generator) -> np.ndarray:
     """Lấy mẫu phân tầng theo tên tấn công, cùng quy tắc với `scripts/08_explain.py`.
 
@@ -51,7 +51,7 @@ def recover_sample_idx(z_all: np.ndarray, attack: np.ndarray, sample_z: np.ndarr
 
     Ghép từng dòng đã lưu với dòng test có cùng tên tấn công và logit z gần nhất (sai số < tol). Trả về None nếu có dòng
     không ghép được hoặc hai dòng ghép vào cùng một chỉ số, khi đó không được dùng kết quả (phải chạy lại bước 08).
-    Cách này chịu được việc ngưỡng gắn cờ lệch 1 luồng giữa các lần chạy do sai số số thực của dự đoán đa luồng.
+    Cách này chịu được việc ngưỡng cảnh báo lệch 1 luồng giữa các lần chạy do sai số số thực của dự đoán đa luồng.
     """
     out = np.empty(len(sample_z), dtype=int)
     for a in np.unique(sample_attack):
@@ -70,7 +70,7 @@ def recover_sample_idx(z_all: np.ndarray, attack: np.ndarray, sample_z: np.ndarr
     return out if len(np.unique(out)) == len(out) else None
 
 
-# ── hàm dự đoán của stacking ────────────────────────────────────────────────
+# hàm dự đoán của stacking
 def make_logit_fn(models: dict, w: np.ndarray, b: float, feature_names: list[str]):
     """A (n × d, numpy) -> z (n,), logit của stacking."""
     def fn(A) -> np.ndarray:
@@ -95,7 +95,7 @@ def binary_columns(X: pd.DataFrame) -> list[int]:
     return idx
 
 
-# ── so sánh hai bộ đóng góp ──────────────────────────────────────────────────
+# so sánh hai bộ đóng góp
 def summarize(v) -> dict:
     v = np.asarray(v, dtype="float64")
     v = v[np.isfinite(v)]
@@ -137,7 +137,7 @@ def global_importance(A: np.ndarray) -> np.ndarray:
     return m / s if s > 0 else m
 
 
-# ── phép xóa bằng giá trị nền ───────────────────────────────────────────────
+# phép xóa bằng giá trị nền
 def deletion_test(score_fn, X: np.ndarray, attributions: dict[str, np.ndarray], baseline: np.ndarray,
                   ks: list[int], threshold: float, rng: np.random.Generator, n_random: int = 5,
                   eligible_only: bool = True) -> dict:
@@ -145,10 +145,10 @@ def deletion_test(score_fn, X: np.ndarray, attributions: dict[str, np.ndarray], 
 
     Giải thích càng đúng thì xác suất tấn công càng tụt mạnh. Trả về, với mỗi phương pháp và mỗi k:
         mean_drop : trung bình p_trước − p_sau
-        flip_rate : tỷ lệ luồng (đều đang bị gắn cờ) rơi xuống dưới ngưỡng sau khi xóa
+        flip_rate : tỷ lệ luồng (đều đang bị cảnh báo) rơi xuống dưới ngưỡng sau khi xóa
     `score_fn(A) -> p`. Dòng "random" là mốc đối chứng: xóa k đặc trưng ngẫu nhiên (trung bình n_random lần).
 
-    eligible_only=True: chỉ xét các đặc trưng có giá trị KHÁC giá trị nền. Thay một đặc trưng đã bằng giá trị nền
+    eligible_only=True: chỉ xét các đặc trưng có giá trị khác giá trị nền. Thay một đặc trưng đã bằng giá trị nền
     là phép không làm gì với mọi phương pháp, nên nếu không lọc thì phương pháp nào xếp hạng cao một đặc trưng như vậy
     sẽ bị phạt vì trùng hợp với giá trị nền (vd. cờ nhị phân luôn bằng 0 ở cả luồng tấn công lẫn trung vị lành tính).
     Bộ lọc áp dụng giống nhau cho mọi phương pháp, kể cả ngẫu nhiên.

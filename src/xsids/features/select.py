@@ -1,4 +1,4 @@
-"""Chọn đặc trưng: sàng theo từng dataset (chỉ train), lấy phần chung, gộp đặc trưng tương quan."""
+"""Chọn đặc trưng: lọc theo từng bộ dữ liệu (chỉ train), lấy phần chung, gộp đặc trưng tương quan."""
 from __future__ import annotations
 
 import numpy as np
@@ -42,7 +42,7 @@ def screen_dataset(X: pd.DataFrame, y: np.ndarray, w: np.ndarray, cfg: dict) -> 
 
 def cluster_within_groups(pooled: pd.DataFrame, groups: dict[str, str], auc_mean: dict[str, float],
                           threshold: float):
-    """Gộp đặc trưng |Spearman| >= threshold TRONG CÙNG NHÓM; đại diện là đặc trưng có AUC trung bình cao nhất."""
+    """Gộp đặc trưng |Spearman| >= threshold trong cùng nhóm; đại diện là đặc trưng có AUC trung bình cao nhất."""
     kept, clusters = [], []
     for grp in GROUP_ORDER:
         cols = [c for c in pooled.columns if groups[c] == grp]

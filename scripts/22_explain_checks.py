@@ -2,13 +2,13 @@
 
 Các phần (chọn bằng --parts, mặc định chạy hết):
   value    : SHAP gộp với hai hàm giá trị. path-dependent (mặc định của đồ án, mỗi mô hình một "nền" riêng) so với
-             interventional với CÙNG một tập nền lành tính cho cả bốn mô hình (khi đó SHAP gộp là đúng SHAP
+             interventional với cùng một tập nền lành tính cho cả bốn mô hình (khi đó SHAP gộp là đúng SHAP
              interventional của cả hệ). Đo thêm độ nhạy theo cách rút tập nền (hai lần rút khác nhau).
   knn      : phép xóa đặc trưng trong phân phối (thay bằng giá trị của luồng lành tính gần nhất) cho SHAP path,
              SHAP interventional và ngẫu nhiên; kèm phép xóa bằng trung vị lành tính để đối chiếu. Thêm phép xóa
-             theo NHÓM đặc trưng (xóa trọn 1 hoặc 2 nhóm đóng góp lớn nhất), và chạy lại SHAP path so với ngẫu nhiên trên
+             theo nhóm đặc trưng (xóa trọn 1 hoặc 2 nhóm đóng góp lớn nhất), và chạy lại SHAP path so với ngẫu nhiên trên
              toàn bộ mẫu giải thích của bước 08. Mỗi so sánh có chênh lệch ghép cặp theo luồng và khoảng tin cậy 95%.
-  robust   : độ bền cục bộ. Nhân mỗi đặc trưng liên tục với (1 + u), u ~ U(−δ, δ), rồi so lời giải thích trước và sau.
+  robust   : khả năng chịu nhiễu. Nhân mỗi đặc trưng liên tục với (1 + u), u ~ U(−δ, δ), rồi so lời giải thích trước và sau.
   seeds    : độ ổn định khi huấn luyện lại: SHAP gộp trên cùng một tập luồng với các mô hình nhiều seed (seed 42
              và 1 đến 7 trên cả hai bộ).
   weighted : thứ hạng toàn cục có trọng số khôi phục tỷ lệ của dòng cảnh báo thật, so với trung bình không trọng số.
@@ -136,7 +136,7 @@ t_all = time.time()
 phi_int = None
 int_path = proc / ds / "explain_int_sample.parquet"
 
-# ── value: path-dependent so với interventional ─────────────────────────────
+# value: path-dependent so với interventional
 if "value" in args.parts or "knn" in args.parts or "robust" in args.parts:
     t0 = time.time()
     ex1 = explain_stack(models, w, b, Xl, bg1)
@@ -167,7 +167,7 @@ if phi_int is None and int_path.exists():
 score_fn = make_proba_fn(models, w, b, feats)
 A_rows = Xl.to_numpy(dtype="float64")
 
-# ── knn: phép xóa trong phân phối ───────────────────────────────────────────
+# knn: phép xóa trong phân phối
 if "knn" in args.parts:
     t0 = time.time()
     ref_idx = np.random.default_rng(seed + 12).choice(ben_idx, min(args.knn_ref, len(ben_idx)), replace=False)
@@ -220,7 +220,7 @@ if "knn" in args.parts:
              100 * fu["group"][str(min(args.knn_groups))]["random_features"]["flip_rate"])
     save()
 
-# ── robust: độ bền cục bộ ───────────────────────────────────────────────────
+# robust: khả năng chịu nhiễu
 if "robust" in args.parts:
     t0 = time.time()
     sub = stratified_pick(np.arange(len(sub_idx)), att[sub_idx], min(args.n_robust, len(sub_idx)), np.random.default_rng(seed + 30))
@@ -247,7 +247,7 @@ if "robust" in args.parts:
     out["robust"] = res
     save()
 
-# ── seeds: độ ổn định khi huấn luyện lại ────────────────────────────────────
+# seeds: độ ổn định khi huấn luyện lại
 seed_dirs = [root / "models" / ds] + sorted(p for p in (root / "models").glob(f"{ds}_seed*") if (p / "stack.joblib").exists())
 if "seeds" in args.parts and len(seed_dirs) < 2:
     log.warning("seeds: không có models/%s_seed<k>/, bỏ qua (chạy scripts/17_multiseed.py trước)", ds)
@@ -280,7 +280,7 @@ elif "seeds" in args.parts:
              s["feature"]["spearman_flow_mean_mean"], s["feature"]["topk_jaccard_mean_mean"])
     save()
 
-# ── weighted: thứ hạng toàn cục có trọng số ─────────────────────────────────
+# weighted: thứ hạng toàn cục có trọng số
 if "weighted" in args.parts:
     Ges = es[[f"phi_{g}" for g in GROUP_ORDER if f"phi_{g}" in es.columns]].to_numpy(dtype="float64")
     gn = [g for g in GROUP_ORDER if f"phi_{g}" in es.columns]

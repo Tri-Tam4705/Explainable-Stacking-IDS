@@ -1,30 +1,30 @@
-"""Điểm vào tiện lợi cho toàn bộ hệ thống.
+"""Chạy toàn bộ hệ thống hoặc từng bước bằng một lệnh.
 
     python main.py check                         # kiểm tra môi trường
-    python main.py step1 [--skip-peek]           # peek + audit + làm sạch + chia tập (cả hai dataset)
-    python main.py step2                         # đặc trưng chung cho cả hai dataset
-    python main.py models --fast                 # chạy thử nhanh: mô hình đơn -> stacking -> gộp SHAP
+    python main.py step1 [--skip-peek]           # xem nhanh CSV, rà soát, làm sạch, chia tập (cả hai bộ dữ liệu)
+    python main.py step2                         # dựng bộ đặc trưng chung cho cả hai bộ dữ liệu
+    python main.py models --fast                 # chạy thử nhanh: mô hình đơn, stacking, SHAP gộp
     python main.py models                        # chạy đầy đủ (lâu hơn nhiều)
-    python main.py models --datasets unsw        # chỉ một dataset
-    python main.py eval                          # bước 6+7: stability + ablation (cả hai dataset)
-    python main.py eval --datasets unsw          # chỉ một dataset
-    python main.py cross                         # bước 8: cross-dataset + LOFO
-    python main.py shift                         # bước 8b: dịch chuyển phân phối giữa hai bộ, ngưỡng chỉnh lại
-    python main.py report                        # bảng tổng hợp so sánh + biểu đồ từ reports/ (chạy được bất kỳ lúc nào, vài giây)
-    python main.py all                           # check -> step1 -> step2 -> models -> eval -> cross -> shift -> report
+    python main.py models --datasets unsw        # chỉ chạy một bộ dữ liệu
+    python main.py eval                          # bước 6 và 7: độ ổn định và ablation (cả hai bộ dữ liệu)
+    python main.py eval --datasets unsw          # chỉ chạy một bộ dữ liệu
+    python main.py cross                         # bước 8: đánh giá chéo bộ dữ liệu và LOFO
+    python main.py shift                         # bước 8b: dịch chuyển phân phối giữa hai bộ, chọn lại ngưỡng
+    python main.py report                        # bảng tổng hợp và biểu đồ từ reports/ (vài giây, chạy lúc nào cũng được)
+    python main.py all                           # chạy lần lượt check, step1, step2, models, eval, cross, shift, report
     python main.py all --from eval               # chạy tiếp từ bước eval (bỏ qua các bước đã có kết quả)
     python main.py all --fast --datasets unsw    # chạy thử cả hệ thống với tham số nhỏ
 
-Các lệnh tùy chọn, KHÔNG nằm trong `all` (không ghi đè mô hình và kết quả chính):
-    python main.py multiseed                     # huấn luyện lại bước 3+4 với nhiều seed (cả hai dataset)
+Các lệnh tùy chọn, không nằm trong `all` (không ghi đè mô hình và kết quả chính):
+    python main.py multiseed                     # huấn luyện lại bước 3 và 4 với nhiều seed (cả hai bộ dữ liệu)
     python main.py diagnose                      # chẩn đoán: trọng số meta-learner âm, tấn công bị bỏ sót
     python main.py retrain                       # ablation có huấn luyện lại: bỏ từng nhóm đặc trưng, đánh giá trong miền và chéo bộ
     python main.py multisplit                    # nhiều phép chia train/val/test, kiểm định ghép cặp stacking so với từng mô hình đơn
     python main.py trust                         # A(x) có báo trước cảnh báo sai không; SHAP gộp của tấn công bị bỏ sót
     python main.py explaincheck                  # kiểm tra bổ sung cho lời giải thích: hàm giá trị, xóa trong phân phối, nhiễu, seed, nhãn xáo trộn
     python main.py groupshap                     # Shapley nhóm trong phân phối: độ trung thực so với oracle
-    python main.py attacktype                    # bước hai đa lớp: gọi tên loại tấn công cho luồng bị gắn cờ
-    python main.py labelaudit                    # kiểm toán nhãn: trùng vector khác nhãn, học tự tin, ảnh hưởng tới kết quả
+    python main.py attacktype                    # bước hai đa lớp: gọi tên loại tấn công cho luồng bị cảnh báo
+    python main.py labelaudit                    # rà soát nhãn: trùng vector khác nhãn, confident learning, ảnh hưởng tới kết quả
 """
 import argparse
 import subprocess

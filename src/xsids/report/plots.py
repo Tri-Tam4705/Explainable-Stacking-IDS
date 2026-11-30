@@ -43,7 +43,7 @@ def _ds_with(rep: dict, key: str) -> list[str]:
     return [ds for ds in rep["datasets"] if (rep.get(key) or {}).get(ds)]
 
 
-# ── 1. mô hình ───────────────────────────────────────────────────────────────
+# 1. mô hình
 def fig_recall_per_attack(rep: dict, out: Path) -> Path | None:
     items = []
     for ds in rep["datasets"]:
@@ -69,13 +69,13 @@ def fig_recall_per_attack(rep: dict, out: Path) -> Path | None:
         ax.axvline(st["weighted"]["dr"], color="#444", ls="--", lw=1, label=f"DR chung {st['weighted']['dr']:.3f}")
         ax.legend(frameon=False, loc="lower right", fontsize=8)
         ax.set_title(f"{ds.upper()}: tỷ lệ phát hiện (recall) của stacking theo loại tấn công")
-    axes[-1, 0].set_xlabel("Recall (đỏ < 0,5 · cam < 0,9 · xanh ≥ 0,9); n = số vector test của loại đó")
+    axes[-1, 0].set_xlabel("Recall (đỏ < 0,5, cam < 0,9, xanh ≥ 0,9). n là số vector test của loại đó")
     fig.tight_layout()
     return _save(fig, out, "fig_recall_per_attack.png")
 
 
-# ── 2. SHAP gộp ──────────────────────────────────────────────────────────────
-# ── 4. ablation, cross-dataset, LOFO ─────────────────────────────────────────
+# 2. SHAP gộp
+# 4. ablation, cross-dataset, LOFO
 def fig_ablation(rep: dict, out: Path) -> Path | None:
     dss = _ds_with(rep, "ablation")
     if not dss:
@@ -98,10 +98,10 @@ def fig_ablation(rep: dict, out: Path) -> Path | None:
                         fontsize=8.5, color="white" if inten[i, j] > 0.6 else "#222")
         ax.set_xticks(range(4), cols)
         ax.set_yticks(range(len(groups)), groups)
-        ax.set_title(f"{ds.upper()}: cắt từng nhóm đặc trưng")
+        ax.set_title(f"{ds.upper()}: ablation theo nhóm đặc trưng")
         ax.spines[:].set_visible(False)
-    fig.text(0.5, -0.02, "Màu đậm = thay đổi lớn nhất của cột đó (chuẩn hóa theo cột). ΔDR, ΔmacroF1 âm và ΔFAR dương là tệ đi. "
-             "Cắt = thay cột bằng median (hoặc 0 với kết quả cũ), không huấn luyện lại.", ha="center", fontsize=8.5, color="#555")
+    fig.text(0.5, -0.02, "Màu đậm là thay đổi lớn nhất của từng cột (chuẩn hóa theo cột). ΔDR, Δmacro-F1 âm và ΔFAR dương là kết quả xấu đi. "
+             "Các cột của nhóm được thay bằng trung vị của tập val, không huấn luyện lại.", ha="center", fontsize=8.5, color="#555")
     fig.tight_layout()
     return _save(fig, out, "fig_ablation.png")
 
@@ -143,8 +143,8 @@ def fig_cross_dataset(rep: dict, out: Path) -> Path | None:
     return _save(fig, out, "fig_cross_dataset.png")
 
 
-# ── tổng hợp ─────────────────────────────────────────────────────────────────
-# ── 11. nhiều seed và nhiều phép chia ─────────────────────────────────────────
+# tổng hợp
+# 11. nhiều seed và nhiều phép chia
 # (khóa, nhãn, hệ số đổi đơn vị cho chênh lệch, đơn vị, chiều tốt): FAR thấp hơn tốt hơn nên chênh lệch đảo dấu
 REPEAT_METRICS = [("dr", "DR", 100.0, "điểm %", 1), ("far", "FAR", 1000.0, "điểm ‰", -1),
                   ("macro_f1", "macro-F1", 100.0, "điểm %", 1), ("pr_auc", "PR-AUC", 100.0, "điểm %", 1)]
@@ -193,18 +193,18 @@ def fig_repeat_runs(rep: dict, out: Path) -> Path | None:
     from matplotlib.lines import Line2D
 
     n_se = {ds: len(((rep.get("multiseed") or {}).get(ds) or {}).get("seeds") or []) for ds in dss}
-    handles = [Line2D([], [], marker="o", ls="-", color="#555", label=f"phép chia train/val/test khác nhau (n = {n_sp}); vạch liền: trung bình")]
+    handles = [Line2D([], [], marker="o", ls="-", color="#555", label=f"phép chia train/val/test khác nhau (n = {n_sp}), vạch liền là trung bình")]
     if any(n_se.values()):
         se_txt = ", ".join(f"{ds.upper()} n = {n}" for ds, n in n_se.items() if n)
         handles.append(Line2D([], [], marker="^", ls="--", color="#555", markerfacecolor="white",
-                              label=f"seed huấn luyện khác nhau, cùng phép chia ({se_txt}); vạch đứt: trung bình"))
+                              label=f"seed huấn luyện khác nhau, cùng phép chia ({se_txt}), vạch đứt là trung bình"))
     fig.suptitle("Kết quả từng lần lặp: mỗi điểm là một lần huấn luyện và đánh giá lại", fontsize=12.5, fontweight="bold", y=1.03)
     fig.legend(handles=handles, loc="upper center", ncol=len(handles), frameon=False, fontsize=9.5, bbox_to_anchor=(0.5, 1.0))
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     return _save(fig, out, "fig_repeat_runs.png")
 
 
-# ── 12. A(x) và cảnh báo sai; tấn công bị bỏ sót ──────────────────────────────
+# 12. A(x) và cảnh báo sai; tấn công bị bỏ sót
 def fig_trust(rep: dict, out: Path, processed: Path | None) -> Path | None:
     dss = [ds for ds in rep["datasets"] if ((rep.get("trust") or {}).get(ds) or {}).get("trust")]
     if not dss or processed is None:
@@ -286,7 +286,7 @@ def fig_missed(rep: dict, out: Path, processed: Path | None = None) -> Path | No
         ax.axvline(0, color="#555", lw=1)
         ax.set_yticks(y, gs)
         ax.invert_yaxis()
-        ax.set_xlabel("φ trung bình (logit); > 0 đẩy về tấn công")
+        ax.set_xlabel("φ trung bình (logit), giá trị dương đẩy về phía tấn công")
         name = a.replace("Infilteration", "Infiltration")
         ax.set_title(f"{ds.upper()}: {name}\n({v['fn_weight_share'] * 100:.1f}% số luồng bỏ sót trong mẫu)", fontsize=10)
         ax.legend(frameon=True, framealpha=0.9, fontsize=7.5, loc="best")
@@ -297,7 +297,7 @@ def fig_missed(rep: dict, out: Path, processed: Path | None = None) -> Path | No
     return _save(fig, out, "fig_missed.png")
 
 
-# ── 13. kiểm tra bổ sung cho lời giải thích ──────────────────────────────────
+# 13. kiểm tra bổ sung cho lời giải thích
 def _seed_pairs(rep: dict, ds: str) -> dict | None:
     """Độ ổn định mức đặc trưng giữa các seed (trung bình qua các cặp mô hình).
 

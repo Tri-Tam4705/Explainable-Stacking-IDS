@@ -6,7 +6,7 @@ Trả lời ba câu hỏi, đều không cần huấn luyện lại:
   2. Khi xếp hạng (ROC-AUC, PR-AUC so với tỷ lệ tấn công) mô hình ở bộ này còn phân biệt được tấn công ở bộ kia không?
      PR-AUC thấp hơn tỷ lệ tấn công và ROC-AUC dưới 0,5 nghĩa là thứ tự điểm số bị đảo, không chỉ là ngưỡng lệch.
   3. Nếu chỉnh lại ngưỡng trên validation của bộ đích (tức có một ít nhãn đích), DR/FAR phục hồi được bao nhiêu?
-     Nếu vẫn kém (DR thấp, hoặc DR ≈ 1 kèm FAR ≈ 1 vì ngưỡng tụt xuống mức gắn cờ mọi luồng) thì lỗi nằm ở phân phối
+     Nếu vẫn kém (DR thấp, hoặc DR ≈ 1 kèm FAR ≈ 1 vì ngưỡng tụt xuống mức cảnh báo mọi luồng) thì lỗi nằm ở phân phối
      đặc trưng chứ không phải ngưỡng.
 
 Dùng:  python scripts/16_shift.py
@@ -52,7 +52,7 @@ def psi(a: np.ndarray, b: np.ndarray, bins: int) -> float:
     return float(np.sum((ea - eb) * np.log(ea / eb)))
 
 
-# ── 1. lệch phân phối từng đặc trưng ─────────────────────────────────────────
+# 1. lệch phân phối từng đặc trưng
 val = {}
 for ds in DS:
     v = load_split(proc, ds, "val")
@@ -73,7 +73,7 @@ for f in feats:
     rows.append(r)
 rows.sort(key=lambda r: r["psi_benign"], reverse=True)
 
-# ── 2 và 3. xếp hạng và ngưỡng khi chéo bộ dữ liệu ──────────────────────────
+# 2 và 3. xếp hạng và ngưỡng khi chéo bộ dữ liệu
 cross = {}
 for tr_ds in DS:
     models = {n: joblib.load(root / "models" / tr_ds / f"{n}.joblib") for n in BASE_NAMES}
@@ -97,7 +97,7 @@ for tr_ds in DS:
         }
 write_json({"features": rows, "cross": cross, "psi_note": "PSI > 0,25 thường coi là lệch lớn; KS ∈ [0,1]"}, rdir / "shift.json")
 
-# ── in kết quả ───────────────────────────────────────────────────────────────
+# in kết quả
 print("\nLỆCH PHÂN PHỐI GIỮA UNSW VÀ CSE (tập val; xếp theo PSI của luồng lành tính)")
 print("─" * 78)
 print(f"  {'đặc trưng':28s} {'KS all':>8s} {'KS benign':>10s} {'PSI all':>9s} {'PSI benign':>11s}")
@@ -113,6 +113,6 @@ for k, v in cross.items():
     s, c = v["source_threshold"], v["recalibrated_threshold"]
     print(f"  {k:22s} {100 * v['prevalence']:8.2f}% {v['roc_auc']:8.3f} {v['pr_auc']:7.3f} │ {s['dr']:9.3f} / {s['far']:8.5f} │ {c['dr']:12.3f} / {c['far']:8.5f}")
 print("  ROC-AUC ≈ 0,5 hoặc thấp hơn: mô hình không xếp hạng được tấn công ở bộ đích; PR-AUC < tỷ lệ TC: tệ hơn đoán ngẫu nhiên.")
-print("  Ngưỡng chỉnh lại = ngưỡng F1 tốt nhất trên val của bộ đích. Nếu nó cho DR thấp, hoặc DR ≈ 1 kèm FAR ≈ 1 (gắn cờ mọi luồng),")
+print("  Ngưỡng chỉnh lại = ngưỡng F1 tốt nhất trên val của bộ đích. Nếu nó cho DR thấp, hoặc DR ≈ 1 kèm FAR ≈ 1 (cảnh báo mọi luồng),")
 print("  thì không ngưỡng nào tách được tấn công: nguyên nhân là phân phối đặc trưng chứ không phải ngưỡng.")
 log.info("Đã ghi reports/shift.json")

@@ -1,7 +1,7 @@
 """Chạy lại bước 3 và 4 (4 mô hình đơn và stacking) với nhiều seed rồi báo cáo trung bình ± độ lệch chuẩn.
 
 Mục đích: các mô hình chênh nhau ở chữ số thập phân thứ 3–4, nên một lần chạy không đủ để xếp hạng stacking so với từng mô hình đơn.
-Mỗi seed lưu mô hình ở models/<ds>_seed<k>/ và báo cáo ở reports/*_seed<k>.json; KHÔNG ghi đè mô hình và kết quả chính
+Mỗi seed lưu mô hình ở models/<ds>_seed<k>/ và báo cáo ở reports/*_seed<k>.json; không ghi đè mô hình và kết quả chính
 (models/<ds>/, bước SHAP vẫn dùng seed gốc). Seed ảnh hưởng đến mô hình cây và cách chia fold OOF; phép chia train/val/test
 của bước 1 giữ nguyên, nên độ lệch chuẩn ở đây chỉ phản ánh tính ngẫu nhiên của huấn luyện, không phải của việc chia dữ liệu.
 

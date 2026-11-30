@@ -1,7 +1,7 @@
-"""Gọi tên loại tấn công cho luồng bị gắn cờ: bước hai đa lớp, khắc phục giới hạn chỉ phân loại nhị phân.
+"""Gọi tên loại tấn công cho luồng bị cảnh báo: bước hai đa lớp, khắc phục giới hạn chỉ phân loại nhị phân.
 
 Hệ chính trả lời "tấn công hay không". Bước này huấn luyện thêm một mô hình đa lớp LightGBM chỉ trên các vector tấn công
-của train, với nhãn là tên tấn công, để gọi tên loại cho luồng bị gắn cờ. Hệ stacking nhị phân và lời giải thích của nó
+của train, với nhãn là tên tấn công, để gọi tên loại cho luồng bị cảnh báo. Hệ stacking nhị phân và lời giải thích của nó
 giữ nguyên; bước hai chỉ thêm một đầu ra.
 
   1. Chọn cấu hình (tốc độ học, số lá, trọng số lớp) theo macro-F1 trên vector tấn công của val. Tham số của mô hình
@@ -10,7 +10,7 @@ giữ nguyên; bước hai chỉ thêm một đầu ra.
   2. Trên vector tấn công của test: precision, recall, F1 từng loại (có trọng số n_orig), macro-F1 và độ chính xác.
   3. Mức trần: cùng một vector 25 đặc trưng có thể mang nhiều tên tấn công; tỷ lệ luồng rơi vào vector mà tên của nó
      không chiếm đa số là phần không mô hình nào gọi đúng được (xem xsids.data.overlap.overlap_ceiling).
-  4. Đầu cuối: tỷ lệ luồng tấn công vừa được hệ nhị phân chính gắn cờ vừa được gọi đúng tên, trên phần test mà cả hai
+  4. Qua cả hai bước: tỷ lệ luồng tấn công vừa được hệ nhị phân chính cảnh báo vừa được gọi đúng tên, trên phần test mà cả hai
      mô hình chưa từng thấy.
   5. Giải thích: TreeSHAP đa lớp của LightGBM (pred_contrib), nhóm đặc trưng có |φ| trung bình lớn nhất cho từng loại.
 
@@ -113,7 +113,7 @@ for c in conf.index:
 pool = pd.concat([att[s] for s in ("train", "val", "test")], ignore_index=True)
 ceil = overlap_ceiling(vector_hash(pool, feats), pool["attack"].to_numpy(), pool["n_orig"].to_numpy())
 
-# 4) đầu cuối với hệ nhị phân chính
+# 4) tỷ lệ đúng qua cả hai bước
 mdir = root / "models" / ds
 st = joblib.load(mdir / "stack.joblib")
 models = {n: joblib.load(mdir / f"{n}.joblib") for n in BASE_NAMES}
@@ -156,5 +156,5 @@ out = {"dataset": ds, "fast": args.fast, "config": best, "train_accuracy": train
        "end_to_end": {"overall": end_all, "per_class": end, "n_test_vectors_used": int(keep.sum())},
        "explain": explain, "seconds": round(time.time() - t_start, 1)}
 write_json(out, resolve_path(cfg, "reports_dir") / f"attack_type_{ds}.json")
-log.info("%s: macro-F1 %.4f, độ chính xác %.4f (trần %.4f); đầu cuối gắn cờ và gọi đúng tên %.4f",
+log.info("%s: macro-F1 %.4f, độ chính xác %.4f (trần %.4f); qua cả hai bước: cảnh báo và gọi đúng tên %.4f",
          ds, res_test["macro_f1"], res_test["accuracy"], ceil["accuracy_ceiling"], end_all["detected_and_named"])

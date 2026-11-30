@@ -1,15 +1,12 @@
-"""Bước 6: đánh giá giải thích SHAP gộp — ổn định, fidelity, so sánh với baseline E1/E2.
+"""Bước 6: đánh giá SHAP gộp về độ ổn định, fidelity và so sánh với hai baseline E1, E2.
 
 Ổn định (xem src/xsids/explain/stability.py):
-  - Kiểm tra tính lại: tính lại SHAP gộp trên đúng các luồng của bước 5 và so thứ hạng nhóm TỪNG LUỒNG với bản đã lưu.
+  - Kiểm tra tính lại: tính lại SHAP gộp trên đúng các luồng của bước 5 và so thứ hạng nhóm từng luồng với bản đã lưu.
     TreeSHAP tất định nên τ phải bằng 1; khác 1 nghĩa là mô hình hoặc mẫu đã đổi sau bước 5 (phải chạy lại bước 08).
-  - Bootstrap: lấy mẫu lại tập luồng được giải thích, đo thứ hạng TOÀN CỤC (mean |φ|) của nhóm và của đặc trưng đổi bao nhiêu.
+  - Bootstrap: lấy mẫu lại tập luồng được giải thích, đo thứ hạng toàn cục (mean |φ|) của nhóm và của đặc trưng đổi bao nhiêu.
 Fidelity: R² của hồi quy tuyến tính φ_nhóm → z (gần như tất yếu nhờ tính cộng; chỉ để đối chiếu với E1).
-E1: SHAP của một mô hình đơn (lgbm) — baseline "giải thích đơn".
-E2: SHAP gộp không trọng số (trung bình đơn giản) — baseline "gộp thô".
-
-Bản trước của script này so thứ hạng của luồng i với luồng bootstrap thứ i (một luồng KHÁC, chọn ngẫu nhiên), nên
-τ ≈ 0,67 khi đó đo mức giống nhau giữa hai luồng bất kỳ chứ không phải độ ổn định, và tốn 20 lần tính SHAP (vài giờ).
+E1: SHAP của một mô hình đơn (LightGBM), làm baseline giải thích một mô hình.
+E2: SHAP gộp với trọng số bằng nhau (trung bình cộng), làm baseline không học trọng số.
 """
 import argparse
 from pathlib import Path
@@ -52,7 +49,7 @@ models = {n: joblib.load(mdir / f"{n}.joblib") for n in BASE_NAMES}
 st = joblib.load(mdir / "stack.joblib")
 w, b = st["w"], st["b"]
 
-# ── mẫu luồng của bước 5 ─────────────────────────────────────────────────────
+# mẫu luồng của bước 5
 sample = pd.read_parquet(proc / args.dataset / "explain_sample.parquet")
 gnames = [g for g in GROUP_ORDER if f"phi_{g}" in sample.columns]
 G_saved = np.column_stack([sample[f"phi_{g}"].to_numpy() for g in gnames])
@@ -62,7 +59,7 @@ te = load_split(proc, args.dataset, "test")
 X_te, _, _, att_te = xyw(te, feats)
 if "test_idx" in sample.columns:
     pick = sample["test_idx"].to_numpy(dtype=int)
-else:  # file của bản cũ: ghép lại theo (tên tấn công, logit z)
+else:  # file chưa có cột test_idx: ghép lại theo (tên tấn công, logit z)
     z_all = stack_logit(raw_matrix(models, X_te), w, b)
     pick = recover_sample_idx(z_all, att_te, z_saved, sample[ATTACK_COL].astype(str).to_numpy())
     if pick is None:
@@ -71,7 +68,7 @@ else:  # file của bản cũ: ghép lại theo (tên tấn công, logit z)
 Xs = X_te.iloc[pick]
 n_sample = len(Xs)
 
-# ── 1. tính lại SHAP gộp một lần: kiểm tra tất định và lấy φ mức đặc trưng ──
+# 1. tính lại SHAP gộp một lần: kiểm tra tất định và lấy φ mức đặc trưng
 log.info("Tính lại SHAP gộp cho %d luồng (một lần)...", n_sample)
 ex = explain_stack(models, w, b, Xs)
 phi = ex["phi_stack"]
@@ -91,7 +88,7 @@ log.info("Kiểm tra tính lại: τ từng luồng TB %.4f (nhỏ nhất %.4f),
          recompute["per_flow_kendall_tau_mean"], recompute["per_flow_kendall_tau_min"], recompute["max_abs_diff_group_phi"],
          "KHỚP bản đã lưu" if recompute["matches_saved"] else "KHÔNG khớp (mô hình hoặc mẫu đã đổi sau bước 08)")
 
-# ── 2. bootstrap tập luồng: thứ hạng toàn cục của nhóm và của đặc trưng ─────
+# 2. bootstrap tập luồng: thứ hạng toàn cục của nhóm và của đặc trưng
 rng = np.random.default_rng(mcfg["seed"])
 stab_group = bootstrap_rank_stability(G_new, args.n_bootstrap, rng)
 stab_feat = bootstrap_rank_stability(phi, args.n_bootstrap, rng, top_k=args.top_k)
@@ -105,10 +102,10 @@ log.info("Ổn định thứ hạng toàn cục (%d bootstrap): nhóm τ = %.4f 
          args.n_bootstrap, stab_group["kendall_tau_mean"], stab_group["kendall_tau_std"],
          stab_feat["kendall_tau_mean"], stab_feat["kendall_tau_std"], args.top_k, stab_feat["topk_jaccard_mean"])
 
-# ── 3. fidelity: R² hồi quy tuyến tính φ_nhóm → z ───────────────────────────
+# 3. fidelity: R² hồi quy tuyến tính φ_nhóm → z
 fidelity_r2 = float(LinearRegression().fit(G_new, ex["z"]).score(G_new, ex["z"]))
 
-# ── 4. E1 (LightGBM đơn) và E2 (gộp đều) so với SHAP gộp theo trọng số ──────
+# 4. E1 (LightGBM đơn) và E2 (trung bình cộng) so với SHAP gộp theo trọng số
 G_base = [group_attribution(ph, feats, groups, GROUP_ORDER)[0] for ph in ex["phi_per_base"]]
 G_lgbm = G_base[BASE_NAMES.index("lgbm")]
 A_e1 = agreement_score([G_lgbm, G_new])

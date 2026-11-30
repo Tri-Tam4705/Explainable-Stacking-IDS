@@ -286,14 +286,14 @@ SHAPLEY NHÓM TRONG PHÂN PHỐI — UNSW
     Ngẫu nhiên (kỳ vọng) │  3.0% │  8.6% │ 19.8% │          -
     Trần của tương quan (Shapley nhóm tính bằng chính phép đo): 0.75
   Đổi tập tham chiếu lành tính: Spearman 0.92, trùng hạng 1 67%; 0.07 s mỗi luồng
-  Kiểm tra chéo bằng kernel Shapley trên đủ liên minh: sai lệch lớn nhất 4.7e-07
-  Mức đặc trưng (100 luồng, 1024 liên minh): KernelSHAP so với SHAP gộp interventional chính xác, Spearman 0.97; thời gian mỗi luồng: SHAP gộp chính xác 0.962 s, KernelSHAP 3.04 s
+  Kiểm tra chéo bằng kernel Shapley trên đủ tổ hợp: sai lệch lớn nhất 4.7e-07
+  Mức đặc trưng (100 luồng, 1024 tổ hợp): KernelSHAP so với SHAP gộp interventional chính xác, Spearman 0.97; thời gian mỗi luồng: SHAP gộp chính xác 0.962 s, KernelSHAP 3.04 s
 
 GỌI TÊN LOẠI TẤN CÔNG (BƯỚC HAI ĐA LỚP) — UNSW
 ──────────────────────────────────────────────
   Cấu hình chọn trên val: lr0.05_n300_l31_None
   Test (vector tấn công): độ chính xác 0.8160, macro-F1 0.5408; trần do vector trùng nhiều tên 0.9783
-  Đầu cuối: gắn cờ 98.4%, gắn cờ và gọi đúng tên 80.6% (81.9% trong số luồng bị gắn cờ)
+  Qua cả hai bước: cảnh báo 98.4%, cảnh báo và gọi đúng tên 80.6% (81.9% trong số luồng bị cảnh báo)
     Loại           │ Luồng test │ Precision │ Recall │    F1 │ Nhóm SHAP lớn nhất
     ─────────────────────────────────────────────────────────────────────────────
     Analysis       │         69 │     0.483 │  0.406 │ 0.441 │ packet_size       
@@ -309,7 +309,7 @@ GỌI TÊN LOẠI TẤN CÔNG (BƯỚC HAI ĐA LỚP) — UNSW
 KIỂM TOÁN NHÃN — UNSW
 ─────────────────────
   Trần recall do trùng 25 đặc trưng với luồng Benign chiếm đa số: 99.82%
-  Học tự tin (OOF LightGBM): nghi sai nhãn 0.60% vector, 0.08% luồng; Benign nghi sai 0.081%
+  Confident learning (OOF LightGBM): nghi sai nhãn 0.60% vector, 0.08% luồng; Benign nghi sai 0.081%
     Loại           │  Luồng │ Trùng với nhãn khác │ Không thể bắt │ Nghi sai nhãn
     ─────────────────────────────────────────────────────────────────────────────
     Analysis       │    346 │                0.0% │          0.0% │          0.0%
@@ -407,14 +407,14 @@ SHAPLEY NHÓM TRONG PHÂN PHỐI — CSE
     Ngẫu nhiên (kỳ vọng) │ 21.8% │  46.3% │  69.7% │          -
     Trần của tương quan (Shapley nhóm tính bằng chính phép đo): 0.91
   Đổi tập tham chiếu lành tính: Spearman 0.97, trùng hạng 1 95%; 0.05 s mỗi luồng
-  Kiểm tra chéo bằng kernel Shapley trên đủ liên minh: sai lệch lớn nhất 2.4e-07
-  Mức đặc trưng (100 luồng, 1024 liên minh): KernelSHAP so với SHAP gộp interventional chính xác, Spearman 0.96; thời gian mỗi luồng: SHAP gộp chính xác 0.435 s, KernelSHAP 0.89 s
+  Kiểm tra chéo bằng kernel Shapley trên đủ tổ hợp: sai lệch lớn nhất 2.4e-07
+  Mức đặc trưng (100 luồng, 1024 tổ hợp): KernelSHAP so với SHAP gộp interventional chính xác, Spearman 0.96; thời gian mỗi luồng: SHAP gộp chính xác 0.435 s, KernelSHAP 0.89 s
 
 GỌI TÊN LOẠI TẤN CÔNG (BƯỚC HAI ĐA LỚP) — CSE
 ─────────────────────────────────────────────
   Cấu hình chọn trên val: lr0.05_n300_l31_balanced
   Test (vector tấn công): độ chính xác 0.9995, macro-F1 0.9836; trần do vector trùng nhiều tên 1.0000
-  Đầu cuối: gắn cờ 93.6%, gắn cờ và gọi đúng tên 93.6% (100.0% trong số luồng bị gắn cờ)
+  Qua cả hai bước: cảnh báo 93.6%, cảnh báo và gọi đúng tên 93.6% (100.0% trong số luồng bị cảnh báo)
     Loại                     │ Luồng test │ Precision │ Recall │    F1 │ Nhóm SHAP lớn nhất
     ───────────────────────────────────────────────────────────────────────────────────────
     Bot                      │     10,558 │     1.000 │  0.997 │ 0.999 │ volume            
@@ -435,7 +435,7 @@ GỌI TÊN LOẠI TẤN CÔNG (BƯỚC HAI ĐA LỚP) — CSE
 KIỂM TOÁN NHÃN — CSE
 ────────────────────
   Trần recall do trùng 25 đặc trưng với luồng Benign chiếm đa số: 96.75%
-  Học tự tin (OOF LightGBM): nghi sai nhãn 0.24% vector, 0.17% luồng; Benign nghi sai 0.003%
+  Confident learning (OOF LightGBM): nghi sai nhãn 0.24% vector, 0.17% luồng; Benign nghi sai 0.003%
     Loại                     │     Luồng │ Trùng với nhãn khác │ Không thể bắt │ Nghi sai nhãn
     ──────────────────────────────────────────────────────────────────────────────────────────
     Bot                      │   143,098 │                0.0% │          0.0% │          0.0%
@@ -457,7 +457,7 @@ KIỂM TOÁN NHÃN — CSE
 
 SHAP GỘP — UNSW
 ────────────────────
-  Giải thích 1203 trong 8148 luồng bị gắn cờ (ngưỡng 0.3889)
+  Giải thích 1203 trong 8148 luồng bị cảnh báo (ngưỡng 0.3889)
   Kiểm tra tính cộng: ĐẠT (sai số tối đa 5.5e-06)
 
   Trọng số meta-learner (z = b + Σ wₖ·fₖ):
@@ -483,7 +483,7 @@ SHAP GỘP — UNSW
 
 SHAP GỘP — CSE
 ────────────────────
-  Giải thích 1263 trong 94524 luồng bị gắn cờ (ngưỡng 0.2408)
+  Giải thích 1263 trong 94524 luồng bị cảnh báo (ngưỡng 0.2408)
   Kiểm tra tính cộng: ĐẠT (sai số tối đa 1.2e-05)
 
   Trọng số meta-learner (z = b + Σ wₖ·fₖ):
@@ -517,7 +517,7 @@ SHAP GỘP — CSE
   τ từng luồng khi tính lại SHAP (kiểm tra tất định) │ 1.000              │ ████████████
   A(x): đồng thuận 4 mô hình thành phần              │ 0.675              │ ████████░░░░
   Đồng thuận với stacking: E1 (LightGBM đơn)         │ 0.756  (p50 0.771) │ █████████░░░
-  Đồng thuận với stacking: E2 (gộp đều)              │ 0.858  (p50 0.886) │ ██████████░░
+  Đồng thuận với stacking: E2 (trung bình cộng)      │ 0.858  (p50 0.886) │ ██████████░░
   R² độ trung thực (nhóm → logit) = 1.000000: gần như tất yếu nhờ tính cộng, không phải bằng chứng độc lập
   Bootstrap = lấy mẫu lại tập luồng được giải thích rồi so thứ hạng mean |φ| với toàn bộ mẫu. TreeSHAP tất định,
   nên trên cùng một luồng giải thích luôn giống hệt; phần đổi được chỉ là thứ hạng toàn cục theo tập luồng.
@@ -532,7 +532,7 @@ SHAP GỘP — CSE
   τ từng luồng khi tính lại SHAP (kiểm tra tất định) │ 1.000              │ ████████████
   A(x): đồng thuận 4 mô hình thành phần              │ 0.646              │ ████████░░░░
   Đồng thuận với stacking: E1 (LightGBM đơn)         │ 0.899  (p50 0.943) │ ███████████░
-  Đồng thuận với stacking: E2 (gộp đều)              │ 0.957  (p50 1.000) │ ███████████░
+  Đồng thuận với stacking: E2 (trung bình cộng)      │ 0.957  (p50 1.000) │ ███████████░
   R² độ trung thực (nhóm → logit) = 1.000000: gần như tất yếu nhờ tính cộng, không phải bằng chứng độc lập
   Bootstrap = lấy mẫu lại tập luồng được giải thích rồi so thứ hạng mean |φ| với toàn bộ mẫu. TreeSHAP tất định,
   nên trên cùng một luồng giải thích luôn giống hệt; phần đổi được chỉ là thứ hạng toàn cục theo tập luồng.
@@ -648,7 +648,7 @@ DỊCH CHUYỂN PHÂN PHỐI GIỮA UNSW VÀ CSE — 10 đặc trưng lệch nh�
   CSE → UNSW            │    3.98% │   0.237 │  0.024 │     0.001 / 0.00077 │           1.000 / 0.99972
   CSE → CSE             │   11.92% │   0.974 │  0.959 │     0.936 / 0.00020 │           0.936 / 0.00020
   ROC-AUC < 0,5: thứ tự điểm số bị đảo ở bộ đích. Ngưỡng chỉnh lại = ngưỡng F1 tốt nhất trên val của bộ đích (cần nhãn đích).
-  Nếu nó cho DR thấp, hoặc DR ≈ 1 kèm FAR ≈ 1 (gắn cờ mọi luồng), thì không ngưỡng nào tách được tấn công:
+  Nếu nó cho DR thấp, hoặc DR ≈ 1 kèm FAR ≈ 1 (cảnh báo mọi luồng), thì không ngưỡng nào tách được tấn công:
   nguyên nhân là phân phối đặc trưng chứ không phải ngưỡng.
 
 SO SÁNH GIỮA CÁC BỘ DỮ LIỆU — các chỉ số chính

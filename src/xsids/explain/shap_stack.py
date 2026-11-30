@@ -2,12 +2,12 @@
 
 Vì z(x) = b + Σ wₖ·fₖ(x) tuyến tính và giá trị Shapley tuyến tính theo hàm được giải thích:
     φᵢ(z) = Σ wₖ·φᵢ(fₖ),   φ₀(z) = b + Σ wₖ·φ₀(fₖ)
-nên giải thích của cả hệ stacking là CHÍNH XÁC (theo hàm giá trị của TreeSHAP từng mô hình).
+nên giải thích của cả hệ stacking là chính xác (theo hàm giá trị của TreeSHAP từng mô hình).
 
 Hai hàm giá trị:
-  - mặc định (background=None): TreeSHAP "path-dependent". Mỗi mô hình coi một đặc trưng là vắng mặt theo thống kê
+  - mặc định (background=None): TreeSHAP "path-dependent". Mỗi mô hình xử lý đặc trưng không được xét theo thống kê
     huấn luyện của chính nó, nên SHAP gộp là giá trị Shapley của một trò chơi pha trộn bốn định nghĩa.
-  - background=X_nền: TreeSHAP "interventional" với CÙNG một tập nền cho cả bốn mô hình. Khi đó
+  - background=X_nền: TreeSHAP "interventional" với cùng một tập nền cho cả bốn mô hình. Khi đó
     v_z(S) = b + Σ wₖ·E_nền[fₖ(x_S, X_nền,S̄)] chính là hàm giá trị interventional của z, nên SHAP gộp bằng đúng
     SHAP interventional của cả hệ, với φ₀ = trung bình z trên tập nền.
 """

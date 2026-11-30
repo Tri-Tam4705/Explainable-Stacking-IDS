@@ -1,10 +1,10 @@
-"""Làm sạch dữ liệu TRƯỚC khi chia tập.
+"""Làm sạch dữ liệu trước khi chia tập.
 
 Chỉ dùng các phép biến đổi không học từ thống kê toàn cục: xóa cột theo quy tắc, loại dòng
 giá trị không hợp lệ, gộp các dòng có vector đặc trưng giống hệt. Mọi thứ cần "học" (scale,
 điền thiếu, chọn đặc trưng) để sang bước sau và chỉ fit trên tập train.
 
-Gộp trùng lặp KHÔNG vứt thông tin tần suất: mỗi vector duy nhất giữ lại trọng số n_orig (số dòng
+Gộp trùng lặp không vứt thông tin tần suất: mỗi vector duy nhất giữ lại trọng số n_orig (số dòng
 gốc). Nhờ vậy chia tập theo vector duy nhất (không rò rỉ) mà vẫn tính được các chỉ số ở tỷ lệ
 tấn công tự nhiên bằng cách tính có trọng số.
 """
@@ -60,13 +60,13 @@ def invalid_value_mask(df: pd.DataFrame, cols: list[str], max_abs: float | None)
 
 
 def nonfinite_mask(df: pd.DataFrame, cols: list[str]):
-    """Giữ lại cho kiểm toán: (mask dòng không hữu hạn, đếm theo cột)."""
+    """Giữ lại cho rà soát: (mask dòng không hữu hạn, đếm theo cột)."""
     nf, _, by_col, _ = invalid_value_mask(df, cols, None)
     return nf, by_col
 
 
 def label_conflicts(df: pd.DataFrame, cols: list[str]):
-    """Nhóm dòng có đặc trưng GIỐNG HỆT nhưng nhãn nhị phân khác nhau."""
+    """Nhóm dòng có đặc trưng giống hệt nhưng nhãn nhị phân khác nhau."""
     h = pd.util.hash_pandas_object(df[cols], index=False)
     n_label = df[LABEL_COL].groupby(h.to_numpy()).transform("nunique")
     mask = (n_label > 1).to_numpy()
@@ -75,12 +75,12 @@ def label_conflicts(df: pd.DataFrame, cols: list[str]):
 
 
 def collapse_duplicates(df: pd.DataFrame, feats: list[str], policy: str = "majority"):
-    """Gộp các dòng có vector đặc trưng giống hệt thành MỘT dòng đại diện kèm trọng số.
+    """Gộp các dòng có vector đặc trưng giống hệt thành một dòng đại diện kèm trọng số.
 
     policy="majority": nhãn đại diện là nhãn chiếm đa số trong nhóm (hòa thì chọn "tấn công", an
         toàn hơn trong bảo mật); phần nhãn thiểu số được ghi ở cột n_minority (nhiễu nhãn).
     policy="drop": bỏ hẳn các nhóm có xung đột nhãn.
-    Tên tấn công đại diện là tên xuất hiện NHIỀU NHẤT trong các dòng cùng nhãn đại diện của vector
+    Tên tấn công đại diện là tên xuất hiện nhiều nhất trong các dòng cùng nhãn đại diện của vector
     (hòa thì lấy tên theo thứ tự xuất hiện đầu tiên), không phụ thuộc thứ tự dòng trong file.
     """
     h = pd.util.hash_pandas_object(df[feats], index=False).to_numpy()
@@ -140,7 +140,7 @@ def collapse_duplicates(df: pd.DataFrame, feats: list[str], policy: str = "major
 
 
 def downcast_numeric(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
-    """Giảm bộ nhớ an toàn: số nguyên -> int nhỏ nhất, số thực -> float32 CHỈ KHI không tràn."""
+    """Giảm bộ nhớ an toàn: số nguyên -> int nhỏ nhất, số thực -> float32 chỉ khi không tràn."""
     for c in cols:
         s = df[c]
         if pd.api.types.is_integer_dtype(s):

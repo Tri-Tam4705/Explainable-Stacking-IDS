@@ -1,6 +1,6 @@
 """Lược đồ 43 đặc trưng NetFlow v2 (nProbe) và các nhóm ngữ nghĩa.
 
-Nhóm ngữ nghĩa được cố định TRƯỚC khi nhìn dữ liệu. Chúng vừa dùng để lọc đặc
+Nhóm ngữ nghĩa được cố định trước khi nhìn dữ liệu. Chúng vừa dùng để lọc đặc
 trưng (bước 2), vừa là đơn vị giải thích (cộng SHAP theo nhóm).
 """
 from __future__ import annotations

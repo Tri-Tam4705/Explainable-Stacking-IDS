@@ -1,6 +1,6 @@
 """Chẩn đoán hai hiện tượng cần giải thích trong báo cáo. Không ghi đè mô hình hay kết quả chính.
 
-A. Trọng số meta-learner: vì sao một mô hình thành phần có trọng số ÂM (Random Forest trên UNSW)?
+A. Trọng số meta-learner: vì sao một mô hình thành phần có trọng số âm (Random Forest trên UNSW)?
    Chạy lại OOF, rồi đo: tương quan và VIF giữa bốn đầu ra thô; trọng số khi học riêng từng mô hình; trọng số khi bỏ
    từng mô hình; meta-learner ràng buộc trọng số không âm; khoảng bootstrap của trọng số. Mỗi biến thể được đánh giá
    trên tập test (ngưỡng chọn lại trên val) để biết dấu âm có đóng góp gì cho hiệu năng không.
@@ -69,7 +69,7 @@ def fit_nonneg(F, y, C):
     return r.x[:-1], float(r.x[-1])
 
 
-# ───────────────────────── A. trọng số meta-learner ─────────────────────────
+# A. trọng số meta-learner
 if args.part in ("meta", "all"):
     t0 = time.time()
     params = get_params(mcfg, args.fast)
@@ -149,7 +149,7 @@ if args.part in ("meta", "all"):
         print(f"  {name:22s}{v['oof_logloss']:>14.5f}{t['dr']:>9.4f}{t['far']:>10.5f}{t['macro_f1']:>10.4f}{t['pr_auc']:>9.4f}   {ws}")
     del tr, va, te
 
-# ───────────────────── B. tấn công bị bỏ sót thuộc loại nào ─────────────────────
+# B. tấn công bị bỏ sót thuộc loại nào
 if args.part in ("missed", "all"):
     import json as _json
 
@@ -161,7 +161,7 @@ if args.part in ("missed", "all"):
     bpath = rdir / f"baselines_{ds}.json"
     base_thr = {n: v["threshold"] for n, v in _json.load(open(bpath, encoding="utf-8"))["results"].items()} if bpath.exists() else {}
     from xsids.models.zoo import to_proba
-    by_any = np.zeros(len(te), dtype=bool)  # ít nhất một mô hình đơn gắn cờ (ở ngưỡng riêng của nó)
+    by_any = np.zeros(len(te), dtype=bool)  # ít nhất một mô hình đơn cảnh báo (ở ngưỡng riêng của nó)
     for k, n in enumerate(BASE_NAMES):
         if n in base_thr:
             by_any |= to_proba(n, F[:, k]) >= base_thr[n]

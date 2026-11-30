@@ -1,6 +1,6 @@
 """Kiểm chứng điểm đồng thuận A(x) như tín hiệu tin cậy của cảnh báo.
 
-Câu hỏi: trong số luồng bị gắn cờ, A(x) thấp có đi kèm cảnh báo sai (FP) nhiều hơn không, và A(x) có mang thông tin
+Câu hỏi: trong số luồng bị cảnh báo, A(x) thấp có đi kèm cảnh báo sai (FP) nhiều hơn không, và A(x) có mang thông tin
 ngoài độ tự tin của mô hình (logit z) không. Các hàm ở đây chỉ tính toán, không đọc ghi file.
 """
 from __future__ import annotations

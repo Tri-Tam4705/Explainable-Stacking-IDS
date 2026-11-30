@@ -17,7 +17,7 @@ Bộ dữ liệu dùng chung: unsw, cse. **25 đặc trưng được giữ**, ch
 
 | Cột gốc | Lý do |
 |---|---|
-| ICMP_TYPE | Trường ICMP mang giá trị lạ trên luồng không phải ICMP (kiểm toán: 70,8% luồng UNSW) |
+| ICMP_TYPE | Trường ICMP mang giá trị lạ trên luồng không phải ICMP (rà soát: 70,8% luồng UNSW) |
 | ICMP_IPV4_TYPE | Như ICMP_TYPE; PROTOCOL đã cho biết luồng ICMP |
 | FTP_COMMAND_RET_CODE | Cột hằng ở CSE, chỉ có giá trị ở vài luồng FTP |
 | DNS_QUERY_ID | Mã giao dịch DNS gần như ngẫu nhiên |

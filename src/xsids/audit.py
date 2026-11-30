@@ -1,6 +1,6 @@
-"""Kiểm toán dữ liệu thô: lỗi dữ liệu, trùng lặp, lối tắt, tương quan.
+"""Rà soát dữ liệu thô: lỗi dữ liệu, trùng lặp, lối tắt, tương quan.
 
-Chạy trên dữ liệu SAU khi nạp nhưng TRƯỚC khi làm sạch, nên còn cổng và TTL để chứng minh
+Chạy trên dữ liệu sau khi nạp nhưng trước khi làm sạch, nên còn cổng và TTL để chứng minh
 chúng là đặc trưng "lối tắt" (AUC đơn đặc trưng rất cao).
 """
 from __future__ import annotations
@@ -171,7 +171,7 @@ def audit_dataframe(df: pd.DataFrame, cfg_audit: dict, family_info: dict | None 
 
 def render_markdown(rep: dict, name: str) -> str:
     L = []
-    L.append(f"# Báo cáo kiểm toán dữ liệu: {name}\n")
+    L.append(f"# Báo cáo rà soát dữ liệu dữ liệu: {name}\n")
     o = rep["overview"]
     L.append(f"- Số dòng: **{o['rows']:,}**, số cột: {o['columns']}, bộ nhớ: {o['memory_mb']} MB")
     lb = rep["labels"]

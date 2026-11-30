@@ -1,11 +1,11 @@
-"""Kiểm toán nhãn: nhãn kế thừa từ bộ gốc có đáng tin không, và nhãn nghi sai ảnh hưởng kết quả đến mức nào.
+"""Rà soát nhãn: nhãn kế thừa từ bộ gốc có đáng tin không, và nhãn nghi sai ảnh hưởng kết quả đến mức nào.
 
 Không có gói tin gốc nên không gán lại nhãn từ nguồn được. Script đo ba mặt kiểm tra được trên chính dữ liệu:
 
   1. Trùng vector khác nhãn. Nhiều luồng có cùng 25 đặc trưng nhưng nhãn khác nhau (Benign và tấn công). Với mỗi tên tấn
      công: tỷ lệ luồng nằm ở vector có nhãn Benign chiếm đa số. Không mô hình nào chỉ dùng 25 đặc trưng bắt được phần này,
      nên nó là mức trần của recall (xsids.data.overlap).
-  2. Học tự tin (confident learning, Northcutt và cộng sự, 2021). Xác suất out-of-fold của LightGBM trên mọi vector duy nhất
+  2. Confident learning (Northcutt và cộng sự, 2021). Xác suất out-of-fold của LightGBM trên mọi vector duy nhất
      (gộp train, val, test; 5 fold phân tầng theo tên tấn công). Vector mang nhãn tấn công bị nghi sai nhãn khi xác suất
      Benign của nó không nhỏ hơn ngưỡng tự tin của lớp Benign (trung bình xác suất Benign trên các vector Benign); chiều
      ngược lại tương tự. Kết quả là ước lượng, không phải nhãn đúng.
@@ -80,7 +80,7 @@ overlap_all = {"attack_recall_ceiling": float(att_w[~benign_major[y == 1]].sum()
                "benign_far_floor": float(w[(y == 0) & ~benign_major].sum() / w[y == 0].sum())}
 log.info("Trần recall do trùng vector khác nhãn: %.4f", overlap_all["attack_recall_ceiling"])
 
-# 2) học tự tin với xác suất out-of-fold
+# 2) confident learning với xác suất out-of-fold
 from sklearn.model_selection import StratifiedKFold  # noqa: E402
 
 p = np.zeros(len(pool))

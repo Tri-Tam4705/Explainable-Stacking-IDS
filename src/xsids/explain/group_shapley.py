@@ -1,19 +1,19 @@
-"""Giá trị Shapley theo NHÓM đặc trưng với hàm giá trị "trong phân phối", tính chính xác.
+"""Giá trị Shapley theo nhóm đặc trưng với hàm giá trị "trong phân phối", tính chính xác.
 
-Người chơi là G nhóm ngữ nghĩa (G = 6), nên liệt kê được đủ 2^G liên minh. Hàm giá trị của liên minh S (các nhóm
+Người chơi là G nhóm ngữ nghĩa (G = 6), nên liệt kê được đủ 2^G tổ hợp. Hàm giá trị của tổ hợp S (các nhóm
 được giữ): thay mọi cột của các nhóm ngoài S bằng giá trị của k luồng lành tính gần nhất, khoảng cách tính trên các
 cột còn giữ (cùng cách với phép xóa trong phân phối ở checks.py), rồi lấy trung bình logit z của hệ stacking.
 v(toàn bộ) = z(x); v(rỗng) = trung bình z trên một tập luồng lành tính cố định.
 
-Khác SHAP gộp (TreeSHAP theo đặc trưng, hàm giá trị path-dependent hoặc interventional), ở đây "vắng mặt" nghĩa là lấy
+Khác SHAP gộp (TreeSHAP theo đặc trưng, hàm giá trị path-dependent hoặc interventional), ở đây "không được xét" nghĩa là lấy
 giá trị từ lưu lượng lành tính thật có phần còn lại giống luồng đang xét, nên vector sau khi xóa nằm trong phân phối.
 Đây là Shapley có điều kiện ước lượng bằng láng giềng gần nhất (Aas và cộng sự, 2021; Frye và cộng sự, 2021), áp dụng
-cho nhóm đặc trưng. Cùng một bảng liên minh cho thêm:
+cho nhóm đặc trưng. Cùng một bảng tổ hợp cho thêm:
   - phép xóa g nhóm, mức tối đa (oracle: chọn g nhóm tốt nhất cho từng luồng) và kỳ vọng chính xác khi xóa ngẫu nhiên;
   - tương quan trung thực: tương quan giữa tổng đóng góp của một tập nhóm và mức giảm z khi xóa tập đó;
-  - kiểm tra chéo: hồi quy tuyến tính có trọng số kernel Shapley trên đủ 2^G liên minh cho lại đúng giá trị Shapley
+  - kiểm tra chéo: hồi quy tuyến tính có trọng số kernel Shapley trên đủ 2^G tổ hợp cho lại đúng giá trị Shapley
     (KernelSHAP, Lundberg và Lee, 2017).
-Phần cuối có bản theo đặc trưng (d = 25) cho KernelSHAP với phép xóa interventional, dùng liên minh lấy mẫu.
+Phần cuối có bản theo đặc trưng (d = 25) cho KernelSHAP với phép xóa interventional, dùng tổ hợp lấy mẫu.
 Các hàm ở đây chỉ tính toán, không đọc ghi file.
 """
 from __future__ import annotations
@@ -24,9 +24,9 @@ from math import comb, factorial
 import numpy as np
 
 
-# ── bảng liên minh ───────────────────────────────────────────────────────────
+# bảng tổ hợp
 def all_masks(G: int) -> np.ndarray:
-    """Mọi liên minh của G người chơi, mảng 2^G × G (1 = giữ), thứ tự của itertools.product."""
+    """Mọi tổ hợp của G người chơi, mảng 2^G × G (1 = giữ), thứ tự của itertools.product."""
     return np.array(list(itertools.product((0, 1), repeat=G)), dtype=np.int8)
 
 
@@ -36,7 +36,7 @@ def _index(masks: np.ndarray) -> dict:
 
 def coalition_table(X, z_fn, imputer, group_cols, k: int = 25, n_empty: int = 200, seed: int = 0,
                     block: int = 256) -> dict:
-    """Giá trị của mọi liên minh nhóm cho từng luồng.
+    """Giá trị của mọi tổ hợp nhóm cho từng luồng.
 
     X: n × d. z_fn: mảng m × d -> logit (m,). imputer: NeighborImputer trên luồng lành tính của train.
     Trả về masks (2^G × G), Z và P (n × 2^G): logit trung bình và xác suất trung bình (trung bình σ(z) trên láng giềng).
@@ -74,9 +74,9 @@ def coalition_table(X, z_fn, imputer, group_cols, k: int = 25, n_empty: int = 20
     return {"masks": masks, "Z": Z, "P": P}
 
 
-# ── giá trị Shapley chính xác và kiểm tra chéo bằng kernel Shapley ─────────
+# giá trị Shapley chính xác và kiểm tra chéo bằng kernel Shapley
 def exact_shapley(Z: np.ndarray, masks: np.ndarray) -> np.ndarray:
-    """Giá trị Shapley chính xác (n × G) từ bảng giá trị đủ 2^G liên minh."""
+    """Giá trị Shapley chính xác (n × G) từ bảng giá trị đủ 2^G tổ hợp."""
     G = masks.shape[1]
     idx = _index(masks)
     phi = np.zeros((len(Z), G))
@@ -93,14 +93,14 @@ def exact_shapley(Z: np.ndarray, masks: np.ndarray) -> np.ndarray:
 
 
 def shapley_kernel(masks: np.ndarray, big: float = 1e6) -> np.ndarray:
-    """Kernel Shapley (Lundberg và Lee, 2017); liên minh rỗng và đầy đủ nhận trọng số rất lớn (ràng buộc)."""
+    """Kernel Shapley (Lundberg và Lee, 2017); tổ hợp rỗng và đầy đủ nhận trọng số rất lớn (ràng buộc)."""
     G = masks.shape[1]
     s = masks.sum(1)
     return np.array([big if si in (0, G) else (G - 1) / (comb(G, int(si)) * si * (G - si)) for si in s])
 
 
 def kernel_attribution(Z: np.ndarray, masks: np.ndarray, weights: np.ndarray, ridge: float = 0.0) -> np.ndarray:
-    """Hồi quy tuyến tính có trọng số z ~ b + Σ βⱼ·maskⱼ trên mọi liên minh, cho từng luồng; trả về β (n × G).
+    """Hồi quy tuyến tính có trọng số z ~ b + Σ βⱼ·maskⱼ trên mọi tổ hợp, cho từng luồng; trả về β (n × G).
 
     ridge: phạt L2 lên β (không phạt hệ số chặn).
     """
@@ -112,9 +112,9 @@ def kernel_attribution(Z: np.ndarray, masks: np.ndarray, weights: np.ndarray, ri
     return beta[1:].T
 
 
-# ── độ trung thực: phép xóa nhóm và tương quan ──────────────────────────────
+# độ trung thực: phép xóa nhóm và tương quan
 def deletion_eval(Z: np.ndarray, P: np.ndarray, masks: np.ndarray, attrs: dict, threshold: float, gs=(1, 2, 3)) -> dict:
-    """Xóa g nhóm có đóng góp lớn nhất của từng luồng, đọc kết quả từ bảng liên minh (không chạy mô hình lại).
+    """Xóa g nhóm có đóng góp lớn nhất của từng luồng, đọc kết quả từ bảng tổ hợp (không chạy mô hình lại).
 
     Với mỗi g: oracle (chọn g nhóm làm mất cảnh báo nếu có, và làm z giảm nhiều nhất), random (kỳ vọng chính xác trên mọi
     tập g nhóm), và từng phương pháp: flip_rate (tỷ lệ mất cảnh báo), mean_dz (mức giảm z trung bình),
@@ -168,9 +168,9 @@ def faithfulness_correlation(Z: np.ndarray, masks: np.ndarray, attrs: dict) -> d
     return out
 
 
-# ── bản theo đặc trưng: KernelSHAP với phép xóa interventional ─────────────
+# bản theo đặc trưng: KernelSHAP với phép xóa interventional
 def sample_masks(d: int, n_pairs: int, rng: np.random.Generator) -> np.ndarray:
-    """Liên minh lấy mẫu cho biểu diễn nhị phân: số đặc trưng bị xóa đều trên 1..d−1, chọn đều trong cỡ đó.
+    """Tổ hợp lấy mẫu cho biểu diễn nhị phân: số đặc trưng bị xóa đều trên 1..d−1, chọn đều trong cỡ đó.
     Mỗi mẫu đi kèm phần bù của nó (lấy mẫu ghép cặp) để giảm phương sai. Trả về (2·n_pairs) × d, 1 = giữ."""
     out = np.ones((2 * n_pairs, d), dtype=np.int8)
     for i in range(n_pairs):
@@ -182,7 +182,7 @@ def sample_masks(d: int, n_pairs: int, rng: np.random.Generator) -> np.ndarray:
 
 
 def interventional_values(x, masks: np.ndarray, background, z_fn) -> np.ndarray:
-    """v(S) = trung bình trên tập nền của z(x_S, nền_S̄), cho từng liên minh trong masks."""
+    """v(S) = trung bình trên tập nền của z(x_S, nền_S̄), cho từng tổ hợp trong masks."""
     x = np.asarray(x, dtype="float64")
     B = np.asarray(background, dtype="float64")
     m = masks.astype(bool)
@@ -191,7 +191,7 @@ def interventional_values(x, masks: np.ndarray, background, z_fn) -> np.ndarray:
 
 
 def fit_kernel_shap(masks: np.ndarray, values: np.ndarray, v_full: float, v_empty: float) -> np.ndarray:
-    """KernelSHAP với liên minh lấy mẫu theo sample_masks (cỡ đều): trọng số quan trọng tỷ lệ 1/(s(d−s)) và ràng buộc
+    """KernelSHAP với tổ hợp lấy mẫu theo sample_masks (cỡ đều): trọng số quan trọng tỷ lệ 1/(s(d−s)) và ràng buộc
     Σφ = v_full − v_empty (khử biến cuối)."""
     M = masks.astype("float64")
     d = M.shape[1]

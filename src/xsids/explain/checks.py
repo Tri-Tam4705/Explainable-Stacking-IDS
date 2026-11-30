@@ -2,7 +2,7 @@
 
 - So hai bộ đóng góp (cùng luồng): tương quan hạng từng luồng, Jaccard top-k, tỷ lệ trùng hạng 1, Kendall τ toàn cục.
 - Trọng số khôi phục tỷ lệ của dòng cảnh báo thật khi mẫu được lấy phân tầng theo tên tấn công.
-- Nhiễu nhỏ lên đầu vào để đo độ bền cục bộ.
+- Nhiễu nhỏ lên đầu vào để đo khả năng chịu nhiễu.
 - Phép xóa đặc trưng "trong phân phối": thay đặc trưng bị xóa bằng giá trị của các luồng lành tính gần nhất (tính
   khoảng cách trên các đặc trưng còn giữ), thay cho trung vị lành tính. Vector sau khi xóa vì vậy giống lưu lượng thật
   hơn, và phép thử không dùng chung kiểu can thiệp với SHAP.
@@ -16,7 +16,7 @@ from scipy.stats import kendalltau
 from xsids.explain.common import rank_corr_rows, stratified_pick, topk_jaccard
 
 
-# ── so sánh hai bộ đóng góp ──────────────────────────────────────────────────
+# so sánh hai bộ đóng góp
 def kendall(a, b) -> float:
     """Kendall τ giữa hai vector tầm quan trọng (cùng thứ tự đặc trưng)."""
     t = kendalltau(np.asarray(a, dtype="float64"), np.asarray(b, dtype="float64")).statistic
@@ -58,7 +58,7 @@ def pairwise(mats: list, k: int = 5, weights=None) -> dict:
             **{f"{key}_min": float(np.nanmin([r[key] for r in rows])) for key in keys}, "n_pairs": len(rows), "k": k}
 
 
-# ── trọng số khôi phục tỷ lệ ─────────────────────────────────────────────────
+# trọng số khôi phục tỷ lệ
 def stratum_weights(strata, n_orig, population_counts: dict) -> np.ndarray:
     """Trọng số n_orig × (số vector của tầng trong tổng thể / số vector của tầng trong mẫu).
 
@@ -73,7 +73,7 @@ def stratum_weights(strata, n_orig, population_counts: dict) -> np.ndarray:
     return w
 
 
-# ── nhiễu nhỏ lên đầu vào ────────────────────────────────────────────────────
+# nhiễu nhỏ lên đầu vào
 def perturb(X, rel: float, rng: np.random.Generator, fixed_cols=()) -> np.ndarray:
     """Nhân mỗi giá trị với (1 + u), u ~ U(−rel, rel); các cột trong fixed_cols (cờ nhị phân) giữ nguyên.
 
@@ -85,7 +85,7 @@ def perturb(X, rel: float, rng: np.random.Generator, fixed_cols=()) -> np.ndarra
     return X * noise
 
 
-# ── phép xóa đặc trưng trong phân phối ───────────────────────────────────────
+# phép xóa đặc trưng trong phân phối
 def _tf(X) -> np.ndarray:
     X = np.asarray(X, dtype="float64")
     return np.sign(X) * np.log1p(np.abs(X))
@@ -222,7 +222,7 @@ def knn_deletion_test(score_fn, X, attributions: dict, imputer: NeighborImputer,
 def knn_group_deletion_test(score_fn, X, group_attr: dict, group_cols, imputer: NeighborImputer, gs, threshold: float,
                             rng: np.random.Generator, n_random: int = 5, n_neighbors: int = 5, n_boot: int = 2000,
                             boot_seed: int = 0) -> dict:
-    """Phép xóa trong phân phối theo NHÓM đặc trưng.
+    """Phép xóa trong phân phối theo nhóm đặc trưng.
 
     Lời giải thích của đồ án trình bày ở mức nhóm, và các đặc trưng trong một nhóm mang thông tin trùng nhau, nên xóa
     vài đặc trưng lẻ để lại phần thông tin đó ở các đặc trưng cùng nhóm. Phép thử này xóa trọn g nhóm có đóng góp lớn

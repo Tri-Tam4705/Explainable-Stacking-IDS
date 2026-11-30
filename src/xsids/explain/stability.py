@@ -3,7 +3,7 @@
 TreeSHAP (path-dependent) là tất định: cùng mô hình và cùng luồng thì luôn cho cùng φ. Vì vậy "ổn định" của SHAP gộp
 được đo ở hai mức:
   1. Tính lại trên đúng các luồng đã lưu: thứ hạng từng luồng phải trùng (τ = 1). Đây là phép kiểm tra, không phải thí nghiệm.
-  2. Bootstrap tập luồng được giải thích: thứ hạng TOÀN CỤC (mean |φ| theo nhóm hoặc theo đặc trưng) đổi bao nhiêu khi
+  2. Bootstrap tập luồng được giải thích: thứ hạng toàn cục (mean |φ| theo nhóm hoặc theo đặc trưng) đổi bao nhiêu khi
      tập luồng thay đổi. Đây là độ ổn định của kết luận "nhóm nào quan trọng nhất" trước sai số lấy mẫu.
 """
 from __future__ import annotations

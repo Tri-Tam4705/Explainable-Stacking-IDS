@@ -1,4 +1,4 @@
-"""Xem nhanh file CSV thật: tên cột, tên lớp tấn công. Chạy TRƯỚC khi kiểm toán/làm sạch."""
+"""Xem nhanh file CSV thật: tên cột, tên lớp tấn công. Chạy trước khi rà soát và làm sạch."""
 import argparse
 
 import _bootstrap  # noqa: F401

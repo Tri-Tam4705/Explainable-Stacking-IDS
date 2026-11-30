@@ -38,7 +38,7 @@ def test_exact_shapley_recovers_additive_game_and_is_efficient():
     assert np.allclose(exact_shapley(Z, masks), a)
     masks, Z = _random_table()
     phi = exact_shapley(Z, masks)
-    assert np.allclose(phi.sum(1), Z[:, -1] - Z[:, 0])  # hàng cuối là liên minh đầy đủ, hàng đầu là rỗng
+    assert np.allclose(phi.sum(1), Z[:, -1] - Z[:, 0])  # hàng cuối là tổ hợp đầy đủ, hàng đầu là rỗng
 
 
 def test_exact_shapley_gives_symmetric_players_equal_value():

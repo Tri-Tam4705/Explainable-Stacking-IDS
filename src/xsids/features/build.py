@@ -79,7 +79,7 @@ def render_report(fs: dict) -> str:
     L.append("| Đặc trưng ứng viên | Lý do |\n|---|---|")
     for c, why in fs["dropped"].items():
         L.append(f"| {c} | {'; '.join(why)} |")
-    L.append("\n## Sàng từng dataset (AUC có trọng số, tỷ lệ giá trị 0 có trọng số)\n")
+    L.append("\n## Lọc theo từng bộ dữ liệu (AUC có trọng số, tỷ lệ giá trị 0 có trọng số)\n")
     for d, tab in fs["screening"].items():
         L.append(f"### {d}\n")
         L.append("| Đặc trưng | AUC (có trọng số) | AUC (không trọng số) | Tỷ lệ 0 |\n|---|---|---|---|")

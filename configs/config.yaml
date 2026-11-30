@@ -26,7 +26,7 @@ datasets:
     compact: true                        # thu nhỏ kiểu số không mất giá trị khi đọc (18,9 triệu dòng)
 
 # Gom tên tấn công thô thành "họ" (regex, không phân biệt hoa thường).
-# Tên không khớp mẫu nào sẽ vào "Other" và được liệt kê trong báo cáo kiểm toán.
+# Tên không khớp mẫu nào sẽ vào "Other" và được liệt kê trong báo cáo rà soát.
 families:
   Benign: "^benign$"
   DoS: "^(dos|ddos)"
@@ -46,6 +46,6 @@ split:
 audit:
   sparse_zero_threshold: 0.95
   high_corr_threshold: 0.90
-  shortcut_auc_threshold: 0.90   # đặc trưng đơn lẻ có AUC >= mức này bị gắn cờ nghi lối tắt
+  shortcut_auc_threshold: 0.90   # đặc trưng đơn lẻ có AUC >= mức này bị cảnh báo nghi lối tắt
   implausible_abs_value: 1.0e+15 # |x| lớn hơn mức này bị báo là giá trị đệm
   sample_rows: 200000          # số dòng lấy mẫu cho AUC từng đặc trưng và tương quan

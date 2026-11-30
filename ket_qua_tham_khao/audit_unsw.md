@@ -1,4 +1,4 @@
-# Báo cáo kiểm toán dữ liệu: NF-UNSW-NB15-v2
+# Báo cáo rà soát dữ liệu: NF-UNSW-NB15-v2
 
 - Số dòng: **2,390,275**, số cột: 44, bộ nhớ: 854.0 MB
 - Bình thường: 2,295,222 | Tấn công: 95,053 | Tỷ lệ tấn công: **3.98%**

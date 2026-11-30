@@ -1,4 +1,4 @@
-"""Bước 2: dựng bộ đặc trưng chung (sàng trên train, giữ phần chung, gộp tương quan)."""
+"""Bước 2: dựng bộ đặc trưng chung (lọc trên train, giữ phần chung, gộp tương quan)."""
 import argparse
 from pathlib import Path
 

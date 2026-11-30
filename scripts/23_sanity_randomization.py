@@ -1,4 +1,4 @@
-"""Kiểm tra tỉnh táo cho lời giải thích bằng ngẫu nhiên hóa nhãn (data randomization test, Adebayo và cộng sự, 2018).
+"""Kiểm tra tính hợp lý (sanity check) của lời giải thích bằng ngẫu nhiên hóa nhãn (data randomization test, Adebayo và cộng sự, 2018).
 
 Xáo trộn nhãn của tập train, huấn luyện lại toàn bộ hệ (4 mô hình + meta-learner, cùng tham số và seed), rồi tính
 SHAP gộp trên cùng tập luồng mà bước 22 dùng cho phép so qua seed. Một phương pháp giải thích đúng nghĩa phải cho
