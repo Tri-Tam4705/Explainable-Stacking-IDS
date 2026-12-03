@@ -124,8 +124,8 @@ Thư mục `ket_qua_tham_khao\` là bản sao `reports\` của lần chạy dùn
 
 - **Số liệu không trùng từng chữ số giữa các lần chạy.** Trên cùng dữ liệu và mã, UNSW cho kết quả dao động nhẹ
   (ví dụ trọng số Random Forest của meta-learner từ −0,33 đến −0,37, DR của stacking từ 0,9834 đến 0,9843).
-  CSE dao động ít hơn. Đã xác định được một nguồn (LightGBM cho dự đoán out-of-fold không hoàn toàn giống nhau giữa các lần),
-  nhưng chưa giải thích hết. Kết luận chính (stacking ngang các mô hình đơn tốt nhất; mô hình không khái quát
+  CSE dao động ít hơn. Đã xác định được một nguồn (LightGBM cho dự đoán out-of-fold không giống hệt nhau giữa các lần),
+  nhưng chưa giải thích hết. Nhận định chính (stacking ngang các mô hình đơn tốt nhất, mô hình không khái quát
   hóa giữa hai bộ) không đổi qua các lần chạy.
 - **Ngưỡng quyết định là điểm giữa hai điểm số liền kề trên val**, không phải chính một điểm số. Ở bản mã trước, DR của Extra Trees
   trên UNSW đổi từ 0,9851 sang 0,9756 giữa hai lần chạy (PR-AUC giống hệt) vì ngưỡng trùng đúng điểm của nhiều luồng test và

@@ -1,6 +1,6 @@
 ﻿# Explainable Stacking IDS (xsids)
 
-Đồ án: **Ứng dụng học máy để phát hiện xâm nhập mạng dựa trên mô hình Stacking Ensemble có giải thích** (Application of Machine Learning for Network Intrusion Detection Based on Explainable Stacking Ensemble).
+Dự án: **Ứng dụng học máy để phát hiện xâm nhập mạng dựa trên mô hình Stacking Ensemble có giải thích** (Application of Machine Learning for Network Intrusion Detection Based on Explainable Stacking Ensemble).
 
 Bốn mô hình cây (Random Forest, Extra Trees, XGBoost, LightGBM) được ghép bằng một meta-learner tuyến tính (stacking
 out-of-fold) trên hai bộ NF-UNSW-NB15-v2 và NF-CSE-CIC-IDS2018-v2. Vì meta-learner tuyến tính trên đầu ra thô, giải thích
@@ -13,7 +13,6 @@ nhận mã: `HUONG_DAN_CHAY.md`. Lộ trình, cách đọc từng độ đo: `do
 ## Tài liệu
 
 - `docs/Bao_cao_DACNTT.docx`: báo cáo cuối kỳ Dự án công nghệ thông tin (5 chương, theo khuôn của khoa).
-- `docs/Bao_cao_Explainable_Stacking_IDS.docx`: bản viết dạng bài báo khoa học của cùng nội dung.
 - `HUONG_DAN_CHAY.md`: hướng dẫn cài đặt và chạy từng bước. `docs/STEPS.md`: lộ trình và cách đọc từng độ đo.
 
 ## Cấu trúc
@@ -142,10 +141,10 @@ Lưu ý YAML: viết số mũ là `1.0e+15` (có dấu `+`); `1.0e15` bị PyYAM
   giá trị của đặc trưng nếu huấn luyện lại không có nó.
 - **Ngưỡng quyết định** là điểm giữa của điểm số cho F1 tốt nhất trên val và điểm số liền dưới nó (`best_threshold`). Trên val hai
   cách cho cùng dự đoán, nhưng điểm giữa không nhạy với sai số dấu phẩy động khi nhiều luồng test có điểm đúng bằng ngưỡng
-  (đã gặp ở Extra Trees trên UNSW: DR đổi 0,9851 ↔ 0,9756 giữa hai lần chạy khi ngưỡng lệch ở chữ số cuối).
+  (đã gặp ở Extra Trees trên UNSW: DR đổi giữa 0,9851 và 0,9756 qua hai lần chạy khi ngưỡng lệch ở chữ số cuối).
 - **Phép xóa đặc trưng**: thay bằng trung vị lành tính tạo vector ngoài phân phối (trên UNSW, xóa 5 đặc trưng làm 100% luồng mất cảnh báo, nhưng khi thay bằng giá trị của luồng lành tính gần nhất chỉ còn 9% đến 18%). Xem `explain_checks_*.json` và `fig_deletion_knn.png`.
 - **Thứ tự nhóm đặc trưng** trên CSE phụ thuộc cách tính (path-dependent, interventional, có trọng số theo dòng cảnh báo); bốn nhóm chính vượt xa hai nhóm còn lại ở mọi cách tính.
-- **Nhiều phép chia**: tập train của các phép chia chồng lên nhau nên các lần lặp không độc lập; kết luận dựa trên kiểm định t đã
+- **Nhiều phép chia**: tập train của các phép chia chồng lên nhau nên các lần lặp không độc lập, nên nhận định dựa trên kiểm định t đã
   hiệu chỉnh (Nadeau và Bengio, 2003). `fig_repeat_runs.png` vẽ từng lần lặp của 4 mô hình đơn và stacking.
 - **Đánh giá chéo bộ dữ liệu** gần như thất bại (DR chéo gần 0, ROC-AUC dưới 0,5). `reports/shift.json` cho thấy phần lớn đặc trưng lệch
   phân phối ngay ở luồng lành tính và chỉnh lại ngưỡng không cứu được.
